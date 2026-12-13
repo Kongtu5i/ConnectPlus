@@ -60,7 +60,7 @@ class LobbyIdentityTest {
     @org.junit.jupiter.api.Test
     void returningFromOfflineBackendKeepsSessionOnlyLoginUntilClientDisconnects() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var client = new EmbeddedChannel();
         final var firstLobby = new EmbeddedChannel();
@@ -68,7 +68,7 @@ class LobbyIdentityTest {
         final var executor = Executors.newSingleThreadExecutor();
         final UUID link = UUID.randomUUID();
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final var proxy = new ProxyConnection(new MinecraftChannelInitializer(Proxy2ServerHandler::new), client);
             client.attr(CPAttributeKeys.PLAYER_IDENTITY).set(new dev.connectplus.session.PlayerIdentity(OWNER, "AccountPlayer"));
@@ -108,7 +108,7 @@ class LobbyIdentityTest {
             firstLobby.finishAndReleaseAll();
             returnLobby.finishAndReleaseAll();
             client.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldOnline);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -117,14 +117,14 @@ class LobbyIdentityTest {
     @ValueSource(strings = {"main", "bookmarks", "closed"})
     void lateAccountRestoreUpdatesOnlyAnOpenMainScreen(final String screen) throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var lobby = new EmbeddedChannel();
         final var executor = Executors.newSingleThreadExecutor();
         final var restoreStarted = new CountDownLatch(1);
         final var releaseRestore = new CountDownLatch(1);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final TokenStore tokens = new TokenStore(this.dataDir) {
                 @Override public String decrypt(final String blob) {
@@ -183,7 +183,7 @@ class LobbyIdentityTest {
             releaseRestore.countDown();
             executor.shutdownNow();
             lobby.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldOnline);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -192,14 +192,14 @@ class LobbyIdentityTest {
     @CsvSource({"47,false", "578,false", "758,false", "774,false", "47,true", "578,true", "758,true", "774,true"})
     void verifiedIdentityRestoresSameSavedAccountAcrossVersions(final int clientVersion, final boolean backendRewritesIdentity) throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var client = new EmbeddedChannel();
         final var lobby = new EmbeddedChannel();
         final var executor = Executors.newSingleThreadExecutor();
         final UUID link = UUID.randomUUID();
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final var proxy = new ProxyConnection(new MinecraftChannelInitializer(Proxy2ServerHandler::new), client);
             proxy.setClientVersion(ProtocolVersion.getProtocol(clientVersion));
@@ -276,7 +276,7 @@ class LobbyIdentityTest {
             executor.shutdownNow();
             lobby.finishAndReleaseAll();
             client.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldOnline);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }

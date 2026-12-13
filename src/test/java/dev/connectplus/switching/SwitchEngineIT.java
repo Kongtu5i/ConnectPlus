@@ -1021,7 +1021,7 @@ class SwitchEngineIT {
             assertTrue(current.target().offlineMode(), "Every backend continuation must retain the offline selection");
             assertFalse(current.authenticated());
             assertEquals(this.playerUuid, current.target().playerId(), "The original lobby owner must be retained");
-            assertEquals(offlineUuid, this.pc.getGameProfile().getId());
+            assertEquals(offlineUuid, this.pc.getGameProfile().id());
             assertEquals(PLAYER_NAME, this.pc.getLoginHelloPacket().name);
             assertTrue(this.c2p.isActive());
             if (path.equals("reconnect")) assertTrue(current.target().attempt() > 1);
@@ -1318,13 +1318,13 @@ class SwitchEngineIT {
         final String oldBackendPolicy = CPConfig.backendDownPolicy;
         final int oldAttempts = CPConfig.reconnectAttempts;
         final int oldDelay = CPConfig.reconnectDelaySeconds;
-        final boolean oldProxyOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxyOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldAccountLogin = CPConfig.allowAccountLogin;
         CPConfig.transferPolicy = "follow";
         CPConfig.backendDownPolicy = "reconnect";
         CPConfig.reconnectAttempts = 3;
         CPConfig.reconnectDelaySeconds = 0;
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         CPConfig.allowAccountLogin = true;
         try {
             //The production wiring: the origin LobbyServer owns the coordinator, so
@@ -1458,7 +1458,7 @@ class SwitchEngineIT {
             CPConfig.backendDownPolicy = oldBackendPolicy;
             CPConfig.reconnectAttempts = oldAttempts;
             CPConfig.reconnectDelaySeconds = oldDelay;
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxyOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxyOnline);
             CPConfig.allowAccountLogin = oldAccountLogin;
         }
     }

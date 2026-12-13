@@ -16,7 +16,8 @@ final class ModernWorldReset {
         REGISTRY_DIMENSION(true, false, false, false),
         SEA_LEVEL(true, true, false, false),
         ONLINE_MODE(true, true, true, false),
-        VAR_INT_GAMEMODES(true, true, true, true);
+        VAR_INT_GAMEMODES(true, true, true, true),
+        WITHOUT_SEED_AND_DEBUG(true, true, true, true);
 
         final boolean registryDimension, seaLevel, onlineMode, varIntGamemodes;
 
@@ -35,6 +36,7 @@ final class ModernWorldReset {
             case 768, 769, 770, 771, 772, 773, 774, 775 -> Layout.SEA_LEVEL;
             case 776 -> Layout.ONLINE_MODE;
             case 777 -> Layout.VAR_INT_GAMEMODES;
+            case 778 -> Layout.WITHOUT_SEED_AND_DEBUG;
             default -> null;
         };
     }
@@ -64,14 +66,15 @@ final class ModernWorldReset {
             if (layout.registryDimension) PacketTypes.readVarInt(join); // dimension registry ID, 1.20.5+
             else PacketTypes.readString(join, 32767); // dimension key, 1.20.2/1.20.4
             PacketTypes.readString(join, 32767); // world
-            join.readLong(); // seed
+            if (layout != Layout.WITHOUT_SEED_AND_DEBUG) join.readLong(); // seed
             if (layout.varIntGamemodes) {
                 PacketTypes.readVarInt(join); // game mode, 26.3+
                 PacketTypes.readVarInt(join); // OptionalVarInt previous game mode (0 means absent)
             } else {
                 join.skipBytes(2); // byte game mode and previous game mode
             }
-            join.skipBytes(2); // debug, flat
+            if (layout != Layout.WITHOUT_SEED_AND_DEBUG) join.readBoolean(); // debug
+            join.readBoolean(); // flat
             if (join.readBoolean()) {
                 PacketTypes.readString(join, 32767); // last death dimension
                 join.readLong(); // last death block position

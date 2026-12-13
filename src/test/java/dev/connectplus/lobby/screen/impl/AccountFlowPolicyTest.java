@@ -115,7 +115,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void installRefusedWithoutACurrentLease() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var tokens = new TokenStore(this.dataDir);
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
@@ -130,7 +130,7 @@ class AccountFlowPolicyTest {
                 coordinator,
                 new RecordingSwitchInitiator(), null, new AtomicInteger());
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             //A protected profile whose lease is dead (the displacement ran): the
             //install must refuse even though the channel ownership looks intact.
@@ -150,7 +150,7 @@ class AccountFlowPolicyTest {
                     "The stored blob must stay untouched by the refused install");
         } finally {
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -158,7 +158,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void accountInstallRecordsTheKnownJavaNameWithoutMarkingAVisit() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var tokens = new TokenStore(this.dataDir);
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
@@ -183,7 +183,7 @@ class AccountFlowPolicyTest {
                 new dev.connectplus.identity.IdentityLinkStore(store.playersDir()), coordinator,
                 new RecordingSwitchInitiator(), storage, new AtomicInteger(), null, visits);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             assertTrue(AccountFlow.installAccount(session, named, handler), "The install must succeed");
             storage.submit(() -> { }).get(5, java.util.concurrent.TimeUnit.SECONDS);
@@ -197,7 +197,7 @@ class AccountFlowPolicyTest {
             storage.shutdownNow();
             coordinator.shutdown();
             c2p.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -211,7 +211,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void connectTargetSelectionDropsTheAccountWhenTheLeaseIsStale() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
         final var handler = new LobbyServerHandler(Set.of(), new SessionRegistry(), new TokenStore(this.dataDir),
@@ -221,7 +221,7 @@ class AccountFlowPolicyTest {
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
         final var lobby = new io.netty.channel.embedded.EmbeddedChannel();
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final PlayerSession session = new PlayerSession(UUID.randomUUID(), "AccountPlayer");
             markJava(session);
@@ -245,7 +245,7 @@ class AccountFlowPolicyTest {
         } finally {
             coordinator.shutdown();
             lobby.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -257,13 +257,13 @@ class AccountFlowPolicyTest {
     void loginCompletionCannotPersistCredentialsAfterPolicyTurnsOff(
             final boolean proxyOnline, final boolean pluginLogin, final boolean turnOffDuringEncryption) throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var encrypts = new AtomicInteger();
         final TokenStore tokens = new TokenStore(this.dataDir) {
             @Override public String encrypt(final String json) {
                 encrypts.incrementAndGet();
-                if (turnOffDuringEncryption) ViaProxy.getConfig().setProxyOnlineMode(false);
+                if (turnOffDuringEncryption) ViaProxy.getConfig().getFrontend().setOnlineMode(false);
                 return super.encrypt(json);
             }
         };
@@ -278,7 +278,7 @@ class AccountFlowPolicyTest {
                 new dev.connectplus.session.AccountSessionCoordinator(store, () -> null),
                 new RecordingSwitchInitiator(), null, new AtomicInteger());
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(proxyOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(proxyOnline);
             CPConfig.allowAccountLogin = pluginLogin;
             final CPAccount account = new StubAccount();
             final boolean installed = AccountFlow.installAccount(session, account, handler);
@@ -294,7 +294,7 @@ class AccountFlowPolicyTest {
                 assertEquals(turnOffDuringEncryption ? 1 : 0, encrypts.get());
             }
         } finally {
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -302,7 +302,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void loginWithSaveLoginOffStaysSessionOnly() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var encrypts = new AtomicInteger();
         final TokenStore tokens = new TokenStore(this.dataDir) {
@@ -323,7 +323,7 @@ class AccountFlowPolicyTest {
                 new dev.connectplus.session.AccountSessionCoordinator(store, () -> null),
                 new RecordingSwitchInitiator(), null, new AtomicInteger());
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final CPAccount account = new StubAccount();
             assertTrue(AccountFlow.installAccount(session, account, handler), "the login itself succeeds");
@@ -333,7 +333,7 @@ class AccountFlowPolicyTest {
             assertFalse(store.load(ProfileKey.javaProfile(session.uuid)).saveLoginInfo, "the toggle state persists untouched");
             assertEquals(0, encrypts.get(), "no encryption work is done when nothing is stored");
         } finally {
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -355,12 +355,12 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void bookmarkAndOfflineModeWritesAreLeaseGated() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(
                 new PlayerStore(new File(this.dataDir, "players")), () -> null);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
             final var session = new PlayerSession(UUID.randomUUID(), "BookmarkPlayer");
@@ -427,7 +427,7 @@ class AccountFlowPolicyTest {
                     "The shared coordinator must see the displaced session as stale");
         } finally {
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -443,7 +443,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void logoutIsLeaseGated() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
@@ -452,7 +452,7 @@ class AccountFlowPolicyTest {
                 coordinator, new RecordingSwitchInitiator(), null, new AtomicInteger());
         final var lobby = new io.netty.channel.embedded.EmbeddedChannel();
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final PlayerSession session = new PlayerSession(UUID.randomUUID(), "LogoutPlayer");
             markJava(session);
@@ -497,7 +497,7 @@ class AccountFlowPolicyTest {
         } finally {
             coordinator.shutdown();
             lobby.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -512,7 +512,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void deleteAllIsLeaseGatedAtTheConfirmClickAndTheEntryItem() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
@@ -521,7 +521,7 @@ class AccountFlowPolicyTest {
                 coordinator, new RecordingSwitchInitiator(), null, new AtomicInteger());
         final var lobby = new io.netty.channel.embedded.EmbeddedChannel();
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             //The real loadSession rig (bare diagnostic join): the handler owns a session.
             handler.loadSession(lobby, UUID.randomUUID(), "WipePlayer");
@@ -577,7 +577,7 @@ class AccountFlowPolicyTest {
         } finally {
             coordinator.shutdown();
             lobby.finishAndReleaseAll();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -592,7 +592,7 @@ class AccountFlowPolicyTest {
     @org.junit.jupiter.api.Test
     void loadInFlightBlocksScratchLazyInitAndALandedProfileReenablesActions() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
@@ -600,7 +600,7 @@ class AccountFlowPolicyTest {
                 store, new dev.connectplus.identity.IdentityLinkStore(store.playersDir()),
                 coordinator, new RecordingSwitchInitiator(), null, new AtomicInteger());
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final PlayerSession session = new PlayerSession(UUID.randomUUID(), "InFlightPlayer");
             session.connectionId = UUID.randomUUID();
@@ -658,7 +658,7 @@ class AccountFlowPolicyTest {
             assertFalse(afterLanding.saveLoginInfo, "The toggle writes the LANDED profile, not a wire-uuid scratch one");
         } finally {
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }

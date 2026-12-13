@@ -88,7 +88,7 @@ class LobbySwitchInventoryTest {
         return new java.util.ArrayList<>(ProtocolVersion.getProtocols()).stream()
                 .filter(v -> v.getVersionType() == com.viaversion.viaversion.api.protocol.version.VersionType.RELEASE
                         && !v.isSnapshot() && v.newerThanOrEqualTo(ProtocolVersion.getProtocol(4))
-                        && v.olderThanOrEqualTo(ProtocolVersion.getProtocol(777)))
+                        && v.olderThanOrEqualTo(ProtocolVersion.getProtocol(778)))
                 .map(ProtocolVersion::getVersion).distinct();
     }
 
@@ -177,7 +177,7 @@ class LobbySwitchInventoryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {48, 778, 800, 1073742601})
+    @ValueSource(ints = {48, 779, 800, 1073742601})
     void unauditedClientIsRejectedBeforeTheLobbyOrInventoryIsTouched(final int version) {
         this.connection.setClientVersion(ProtocolVersion.getProtocol(version));
         this.client.attr(CPAttributeKeys.LOBBY_WINDOW_ID).set(100);
@@ -230,7 +230,7 @@ class LobbySwitchInventoryTest {
         CPConfig.maxConnectAttemptsPerMinute = 1;
         this.engine = new SwitchEngine(() -> LOBBY);
         final var target = new ConnectionInfo("127.0.0.1:25566", ProtocolVersion.v1_21_4, this.player);
-        this.connection.setClientVersion(ProtocolVersion.getProtocol(778));
+        this.connection.setClientVersion(ProtocolVersion.getProtocol(779));
         assertEquals(SwitchInitiator.StartResult.REJECTED_UNSUPPORTED_PROTOCOL,
                 this.engine.startSwitch(this.connection, target, null, "Player"));
         this.connection.setClientVersion(ProtocolVersion.v1_21_4);
@@ -315,7 +315,7 @@ class LobbySwitchInventoryTest {
         }
         final UnknownPacket selected = this.client.readOutbound();
         assertNotNull(selected, "The backend starts with its first hotbar slot selected");
-        assertEquals((version >= 768 ? MCPackets.S2C_SET_HELD_SLOT : MCPackets.S2C_SET_CARRIED_ITEM).getId(version), selected.packetId);
+        assertEquals(MCPackets.S2C_SET_HELD_SLOT.getId(version), selected.packetId);
         assertArrayEquals(new byte[]{0}, selected.data);
         assertNull(this.client.readOutbound());
     }

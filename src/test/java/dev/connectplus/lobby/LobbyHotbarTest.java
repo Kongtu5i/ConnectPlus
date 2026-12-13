@@ -209,9 +209,9 @@ class LobbyHotbarTest {
     @Test void mainHandSwingSupportsTouchClientsWithoutAnAirUseButton() {
         closeMenu();
         receive(MCPackets.C2S_SET_CARRIED_ITEM, "0004");
-        receive(MCPackets.C2S_SWING, "01");
+        receive(MCPackets.C2S_PUNCH, "01");
         assertEquals(1, screens(), "Offhand swing must do nothing");
-        receive(MCPackets.C2S_SWING, "00");
+        receive(MCPackets.C2S_PUNCH, "00");
         assertEquals(2, screens());
         receive(MCPackets.C2S_USE_ITEM, "00010000000000000000");
         assertEquals(2, screens(), "Follow-up interaction must not reopen the same menu");
@@ -219,7 +219,7 @@ class LobbyHotbarTest {
 
     @Test void staleMenuUseCannotReopenTheGuiWhileItsShortcutIsHidden() {
         receive(MCPackets.C2S_USE_ITEM, "00070000000000000000");
-        receive(MCPackets.C2S_SWING, "00");
+        receive(MCPackets.C2S_PUNCH, "00");
         assertEquals(1, screens());
         assertEmptyInventory();
     }
@@ -227,7 +227,7 @@ class LobbyHotbarTest {
     @Test void staleDisconnectUseCannotDisconnectWhileItsShortcutIsHidden() {
         receive(MCPackets.C2S_SET_CARRIED_ITEM, "0008");
         receive(MCPackets.C2S_USE_ITEM, "00070000000000000000");
-        receive(MCPackets.C2S_SWING, "00");
+        receive(MCPackets.C2S_PUNCH, "00");
         assertTrue(channel.isActive());
         assertFalse(channel.outboundMessages().stream().anyMatch(S2CPlayDisconnectPacket.class::isInstance));
         assertEmptyInventory();

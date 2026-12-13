@@ -57,22 +57,22 @@ class StaleAccountOperationTest {
     @BeforeEach
     void setUp() {
         ViaProxyTestConfig.init();
-        this.oldProxyOnline = net.raphimc.viaproxy.ViaProxy.getConfig().isProxyOnlineMode();
+        this.oldProxyOnline = net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().isOnlineMode();
         this.oldAccountLogin = dev.connectplus.config.CPConfig.allowAccountLogin;
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(true);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         dev.connectplus.config.CPConfig.allowAccountLogin = true;
     }
 
     @AfterEach
     void tearDown() {
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(this.oldProxyOnline);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(this.oldProxyOnline);
         dev.connectplus.config.CPConfig.allowAccountLogin = this.oldAccountLogin;
     }
 
     @Test
     void linkedBedrockRestoresTheSavedJavaAccountWithProxyOnlineModeOff() throws Exception {
         final boolean oldGeyser = dev.connectplus.config.CPConfig.GeyserSupport.enabled;
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(false);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         dev.connectplus.config.CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig()) {
             final String xuid = "4242424242424";

@@ -42,7 +42,7 @@ final class LobbyInventoryReset {
             packets.add(emptySlot(version, 44));
             // The new backend's player inventory starts at selected slot zero.
             // Do not carry the lobby's menu/disconnect selection in.
-            packets.add(new UnknownPacket((version >= 768 ? MCPackets.S2C_SET_HELD_SLOT : MCPackets.S2C_SET_CARRIED_ITEM).getId(version),
+            packets.add(new UnknownPacket(MCPackets.S2C_SET_HELD_SLOT.getId(version),
                     new byte[]{0}));
             return packets;
         } finally {

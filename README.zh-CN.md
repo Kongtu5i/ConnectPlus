@@ -10,7 +10,7 @@ ConnectPlus 是 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 的插件。�
 
 同一台代理可以供多名玩家使用，每个人分别选择自己的目标服务器。安装官方 Geyser-ViaProxy 和独立的 ConnectPlus-GeyserBridge 扩展后，基岩版玩家也可以使用大厅，并将基岩账号关联到自己的 Java 档案。
 
-本文面向玩家与部署管理员，按 **ConnectPlus 1.0.6** 的实现编写。文中的端口是部署示例，实际连接地址以管理员的配置为准。
+本文面向玩家与部署管理员，按 **ConnectPlus 1.0.7** 的实现编写。文中的端口是部署示例，实际连接地址以管理员的配置为准。
 
 **已有代理入口的玩家**可以直接阅读[玩家使用指南](#玩家使用指南)：连接管理员提供的地址 → 在菜单里设置目标地址 → 按需登录微软账号 → 点击连接。换服时输入 `/dc` 回大厅，再选另一台服务器。
 
@@ -55,12 +55,12 @@ ConnectPlus 是 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 的插件。�
 
 | 组件 | 当前要求 |
 | --- | --- |
-| ConnectPlus | 当前版本为 `1.0.6` |
+| ConnectPlus | 当前版本为 `1.0.7` |
 | Java 运行环境 | 仅 Java 入口使用 ConnectPlus 至少需要 Java 17；安装基岩桥接需要 Java 21 或更高版本。统一部署可使用 Java 21，并同时满足宿主自身要求 |
-| ViaProxy | 使用未修改的官方版本，插件最低要求 `3.4.13`；基岩桥接支持 `3.4.x` 系列且不低于 `3.4.13` |
+| ViaProxy | 最低要求为官方 `3.5.0`，基岩版接入还需要与宿主版本兼容的桥接扩展。 |
 | Geyser-ViaProxy（基岩接入时） | 使用未修改的官方 `2.11.x`，最低 `2.11.3` |
 | ConnectPlus-GeyserBridge（基岩身份功能） | 与 ConnectPlus 桥接协议匹配的独立扩展，当前版本为 `1.0.1` |
-| Java 客户端 | 当前切服逻辑覆盖 Java 正式版 `1.7.2` 至 `26.3`；实际入口还须受到所用 ViaProxy 的支持 |
+| Java 客户端 | 当前切服逻辑覆盖 Java 正式版 `1.7.2` 至 `26.4`；实际入口还须受到所用 ViaProxy 的支持 |
 | 基岩客户端 | 使用所安装 Geyser 构建支持的基岩版本，并登录 Xbox 账号 |
 | 网络 | 代理需要能访问目标服务器；账号登录还需要能访问微软、Xbox 和 Minecraft 的认证服务 |
 
@@ -108,21 +108,20 @@ java -jar viaproxy.jar config viaproxy.yml
 编辑运行目录中的 **`viaproxy.yml`**，修改已有同名字段：
 
 ```yaml
-bind-address: 0.0.0.0:25565
+frontend:
+  bind-address: 0.0.0.0:25565
+  # Java 玩家要使用 ConnectPlus 的微软账号功能，入口须完成正版验证。
+  online-mode: true
+  # 普通地址进入大厅；通配符直连按需另行配置。
+  wildcard-domain-handling: NONE
 
-# 大厅会接管普通连接；这里只是宿主要求保留的默认目标字段。
-# 若之后使用普通代理模式，请改为真实目标服务器。
-target-address: 127.0.0.1:1
-target-version: 1.21.4
-
-# Java 玩家要使用 ConnectPlus 的微软账号功能，入口须完成正版验证。
-proxy-online-mode: true
-
-# 玩家在 ConnectPlus 大厅中分别登录账号。
-auth-method: NONE
-
-# 普通地址进入大厅；通配符直连按需另行配置。
-wildcard-domain-handling: NONE
+backend:
+  # 大厅会接管普通连接；这里只是宿主要求保留的默认目标字段。
+  # 若之后使用普通代理模式，请改为真实目标服务器。
+  address: 127.0.0.1:1
+  version: 1.21.4
+  # 玩家在 ConnectPlus 大厅中分别登录账号。
+  auth-method: NONE
 ```
 
 编辑 **`plugins/ConnectPlus/config.yml`**，修改对应字段：
@@ -140,7 +139,7 @@ geyser-support:
 
 这些片段仅列出需要关注的字段，**请修改生成配置里的对应值，保留其他设置，避免重复添加同名字段**。
 
-如果只想让未通过 Java 正版认证的客户端进入大厅，可将宿主的 `proxy-online-mode` 设为 `false`，但这些 Java 连接不能使用 ConnectPlus 的微软账号功能。入口认证与目标服务器认证的区别见[微软账号与登录保存](#微软账号与登录保存)。
+如果只想让未通过 Java 正版认证的客户端进入大厅，可将宿主的 `frontend.online-mode` 设为 `false`，但这些 Java 连接不能使用 ConnectPlus 的微软账号功能。入口认证与目标服务器认证的区别见[微软账号与登录保存](#微软账号与登录保存)。
 
 ### 4. 启动并确认
 
@@ -579,7 +578,7 @@ ConnectPlus 配置文件位于 **`plugins/ConnectPlus/config.yml`**。宿主的 
 | `geyser-support.enabled` | `false` | 允许匹配的桥接扩展注册和提供可信基岩身份；仅打开此项不能代替安装扩展或通过 Xbox 验证 |
 
 
-**自动关闭账号功能的规则：**如果 ViaProxy 的 `proxy-online-mode` 和 ConnectPlus 的 `geyser-support.enabled` 都关闭，ConnectPlus 会在代理加载/启动时将 `allowAccountLogin` 设为 `false` 并写回配置。之后重新开启任一认证路径，仍需管理员手动把 `allowAccountLogin` 改回 `true`。
+**自动关闭账号功能的规则：**如果 ViaProxy 的 `frontend.online-mode` 和 ConnectPlus 的 `geyser-support.enabled` 都关闭，ConnectPlus 会在代理加载/启动时将 `allowAccountLogin` 设为 `false` 并写回配置。之后重新开启任一认证路径，仍需管理员手动把 `allowAccountLogin` 改回 `true`。
 
 关闭账号总开关会同时影响 Java 和基岩连接，正在完成的异步登录、切服、重连及转移也要遵守此限制。已有书签和保存的加密令牌会保留，限制生效期间不使用这些凭据。
 
@@ -682,7 +681,7 @@ plugins/ConnectPlus/languages/zh.yml
 
 | 现象 | 检查与处理 |
 | --- | --- |
-| 完全连接不上 Java 入口 | 检查 ViaProxy 是否运行、`bind-address`、TCP 防火墙/安全组及端口映射；使用 `cp status` 确认宿主监听地址 |
+| 完全连接不上 Java 入口 | 检查 ViaProxy 是否运行、`frontend.bind-address`、TCP 防火墙/安全组及端口映射；使用 `cp status` 确认宿主监听地址 |
 | 进入后没有大厅菜单 | 检查插件是否加载、`mode: lobby`，以及是否使用了通配符直连地址；菜单被关闭时使用第 5 格指南针 |
 | 基岩客户端连接不上 | 检查 Geyser 已启动、客户端版本受到支持、实际基岩端口与 UDP 放行/映射；不要把 Java TCP 端口当成基岩端口 |
 | 同一 Windows 机器上的基岩客户端无法连接 | 除监听和 UDP 外，可检查 Windows 应用的本机回环限制，参考 [Geyser 官方指引](https://geysermc.org/wiki/geyser/setup/self/viaproxy/)中的 loopback fix |

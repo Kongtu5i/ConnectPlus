@@ -376,7 +376,7 @@ public class Messages {
         public static final Msg LinkedTo = new Msg("Console.LinkedTo", "Link: Linked to {0}");
         public static final Msg NotLinked = new Msg("Console.NotLinked", "Link: Not linked");
         public static final Msg PluginVersion = new Msg("Console.PluginVersion", "ConnectPlus plugin version: {0}");
-        public static final Msg HostVersion = new Msg("Console.HostVersion", "ViaProxy runtime version: {0} (supports 3.4.x, minimum 3.4.13)");
+        public static final Msg HostVersion = new Msg("Console.HostVersion", "ViaProxy runtime version: {0} (supports 3.5.x, minimum 3.5.0)");
         public static final Msg BridgeProtocolVersion = new Msg("Console.BridgeProtocolVersion", "Bridge protocol version: {0}");
         public static final Msg BridgeVersion = new Msg("Console.BridgeVersion", "Geyser bridge: Bridge version {0}, Geyser version {1} (supports 2.11.x, minimum 2.11.3)");
         public static final Msg VersionBridgeUnregistered = new Msg("Console.VersionBridgeUnregistered", "Geyser bridge: Not registered");
@@ -782,7 +782,7 @@ public class Messages {
             public static String LinkedTo = "关联: 已关联 → {0}";
             public static String NotLinked = "关联: 未关联";
             public static String PluginVersion = "ConnectPlus 插件版本: {0}";
-            public static String HostVersion = "ViaProxy 运行版本: {0} (支持 3.4.x,最低 3.4.13)";
+            public static String HostVersion = "ViaProxy 运行版本: {0} (支持 3.5.x,最低 3.5.0)";
             public static String BridgeProtocolVersion = "桥协议版本: {0}";
             public static String BridgeVersion = "Geyser 桥: 桥版本 {0}, Geyser 版本 {1} (支持 2.11.x,最低 2.11.3)";
             public static String VersionBridgeUnregistered = "Geyser 桥: 未注册";

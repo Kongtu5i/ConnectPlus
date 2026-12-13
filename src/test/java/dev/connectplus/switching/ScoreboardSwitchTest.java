@@ -72,7 +72,7 @@ class ScoreboardSwitchTest {
         } finally { bytes.release(); }
     }
 
-    @ParameterizedTest @ValueSource(ints = {4, 5, 47, 340, 393, 759, 764, 765, 769, 774, 776, 777})
+    @ParameterizedTest @ValueSource(ints = {4, 5, 47, 340, 393, 759, 764, 765, 769, 774, 776, 777, 778})
     void returningAndRejoiningARemovesTheOldHpObjectiveBeforeItIsCreatedAgain(int version) throws Exception {
         setup(version);
         forward(ScoreboardPackets.objective(version, "HP", 0));

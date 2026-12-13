@@ -52,14 +52,14 @@ class LobbyServerDataTest {
 
     @BeforeEach void saveConfig() {
         previousMode = CPConfig.mode;
-        previousIconPath = ViaProxy.getConfig().getCustomFaviconPath();
+        previousIconPath = ViaProxy.getConfig().getFrontend().getMotd().getFaviconPath();
         CPConfig.mode = "lobby";
-        ViaProxy.getConfig().setCustomFaviconPath("");
+        ViaProxy.getConfig().getFrontend().getMotd().setFaviconPath("");
     }
 
     @AfterEach void close() {
         CPConfig.mode = previousMode;
-        ViaProxy.getConfig().setCustomFaviconPath(previousIconPath);
+        ViaProxy.getConfig().getFrontend().getMotd().setFaviconPath(previousIconPath);
         if (client != null) client.finishAndReleaseAll();
         if (backend != null) backend.finishAndReleaseAll();
     }
@@ -140,7 +140,7 @@ class LobbyServerDataTest {
         } finally { bytes.release(); }
     }
 
-    @ParameterizedTest @ValueSource(ints = {759, 760, 761, 762, 764, 765, 766, 769, 774, 777})
+    @ParameterizedTest @ValueSource(ints = {759, 760, 761, 762, 764, 765, 766, 769, 774, 777, 778})
     void backendIconsCannotOverwriteTheLobbyServerListEntry(int version) throws Exception {
         setup(version);
         assertServerData(forward(serverData(true)), null);
@@ -155,7 +155,7 @@ class LobbyServerDataTest {
         image.setRGB(0, 0, 0xFFFF0000);
         assertTrue(ImageIO.write(image, "PNG", icon.toFile()));
         byte[] proxyIcon = Files.readAllBytes(icon);
-        ViaProxy.getConfig().setCustomFaviconPath(icon.toString());
+        ViaProxy.getConfig().getFrontend().getMotd().setFaviconPath(icon.toString());
         setup(version);
         assertServerData(forward(serverData(true)), proxyIcon);
         assertServerData(forward(serverData(false)), proxyIcon);
@@ -194,7 +194,7 @@ class LobbyServerDataTest {
     }
 
     @Test void missingCustomIconCannotFallBackToTheBackendIcon(@TempDir Path temp) throws Exception {
-        ViaProxy.getConfig().setCustomFaviconPath(temp.resolve("missing.png").toString());
+        ViaProxy.getConfig().getFrontend().getMotd().setFaviconPath(temp.resolve("missing.png").toString());
         setup(769);
         assertServerData(forward(serverData(true)), null);
     }

@@ -134,7 +134,7 @@ class WaypointSwitchTest {
         assertNull(client.readOutbound());
     }
 
-    @ParameterizedTest @ValueSource(ints = {771, 772, 773, 774, 775, 776, 777})
+    @ParameterizedTest @ValueSource(ints = {771, 772, 773, 774, 775, 776, 777, 778})
     void lobbyReturnClearsPlayerAndNamedMarkersBeforeJoiningAnotherServer(int version) throws Exception {
         setup(version);
         forward(waypoint(0, oldPlayer, 1));

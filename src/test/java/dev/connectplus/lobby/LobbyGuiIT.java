@@ -145,16 +145,16 @@ class LobbyGuiIT {
             this.server.stop();
             this.server = null;
         }
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(this.originalProxyOnlineMode);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(this.originalProxyOnlineMode);
         dev.connectplus.config.CPConfig.allowAccountLogin = this.originalAccountLogin;
     }
 
     @BeforeEach
     void clearStaticState() {
         dev.connectplus.testutil.ViaProxyTestConfig.init();
-        this.originalProxyOnlineMode = net.raphimc.viaproxy.ViaProxy.getConfig().isProxyOnlineMode();
+        this.originalProxyOnlineMode = net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().isOnlineMode();
         this.originalAccountLogin = dev.connectplus.config.CPConfig.allowAccountLogin;
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(true);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         dev.connectplus.config.CPConfig.allowAccountLogin = true;
         //LobbyTransfers is a global static map: a leaked pending transfer from a
         //prior test would open an unrelated confirmation screen for this test
@@ -172,7 +172,7 @@ class LobbyGuiIT {
         session.account = new dev.connectplus.testutil.StubAccount();
         session.playerData.accountBlob = "existing-encrypted-account";
         this.playerStore.save(session.playerData);
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(false);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         client.clickContainer(13, 0);
         final S2CSystemChatPacket notice = client.await(S2CSystemChatPacket.class, 3);
         assertTrue(notice.message.asUnformattedString().contains("disabled"));
@@ -190,7 +190,7 @@ class LobbyGuiIT {
         final LobbyTestClient client = this.joinWithSavedBookmark("AccountPlayer", uuid);
         final var account = new dev.connectplus.testutil.StubAccount();
         this.sessionRegistry.get(uuid).account = account;
-        net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(proxyOnline);
+        net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(proxyOnline);
         dev.connectplus.config.CPConfig.allowAccountLogin = pluginLogin;
         client.clickContainer(49, 0);
         client.await(S2COpenScreenPacket.class, 5);

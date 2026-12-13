@@ -215,6 +215,12 @@ public final class Languages {
         }
         if (root instanceof final Map<?, ?> map) {
             flatten(map, "", flat);
+            // Old generated packs embed the previous host requirement. Upgrade
+            // only the two stock lines in memory, preserving custom translations.
+            flat.replace("Console.HostVersion", "ViaProxy runtime version: {0} (supports 3.4.x, minimum 3.4.13)",
+                    Messages.Console.HostVersion.english());
+            flat.replace("Console.HostVersion", "ViaProxy 运行版本: {0} (支持 3.4.x,最低 3.4.13)",
+                    Messages.Zh.Console.HostVersion);
         }
         return flat;
     }

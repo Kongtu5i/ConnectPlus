@@ -32,14 +32,14 @@ class AccountRestorePolicyTest {
     void disabledOrCancelledRestorePreservesStoredData(final boolean proxyOnline, final boolean pluginLogin,
                                                        final boolean disableDuringDecrypt) throws Exception {
         ViaProxyTestConfig.init();
-        final boolean originalProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean originalProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean originalPlugin = CPConfig.allowAccountLogin;
         final AtomicInteger decrypts = new AtomicInteger();
         final TokenStore tokens = new TokenStore(this.dataDir) {
             @Override public String decrypt(final String blob) {
                 decrypts.incrementAndGet();
                 if (disableDuringDecrypt) {
-                    ViaProxy.getConfig().setProxyOnlineMode(false);
+                    ViaProxy.getConfig().getFrontend().setOnlineMode(false);
                     return "{}";
                 }
                 return null;
@@ -54,7 +54,7 @@ class AccountRestorePolicyTest {
         final var channel = new EmbeddedChannel();
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(proxyOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(proxyOnline);
             CPConfig.allowAccountLogin = pluginLogin;
             final SessionRegistry registryRef = new SessionRegistry();
         final LobbyServerHandler handler = new LobbyServerHandler(Set.of(), registryRef, tokens,
@@ -67,7 +67,7 @@ class AccountRestorePolicyTest {
             dev.connectplus.testutil.TestClientIdentity.settle(handler, executor, channel);
             // A cancellation must remain inert even if mode is enabled again
             // before the worker's result would be applied on the event loop.
-            if (disableDuringDecrypt) ViaProxy.getConfig().setProxyOnlineMode(true);
+            if (disableDuringDecrypt) ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             channel.runPendingTasks();
             assertEquals(disableDuringDecrypt ? 1 : 0, decrypts.get(), "Initially disabled restoration must not touch encrypted tokens");
             assertNull(handler.getSession().account);
@@ -78,7 +78,7 @@ class AccountRestorePolicyTest {
             channel.finishAndReleaseAll();
             executor.shutdownNow();
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(originalProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(originalProxy);
             CPConfig.allowAccountLogin = originalPlugin;
         }
     }
@@ -97,7 +97,7 @@ class AccountRestorePolicyTest {
     @org.junit.jupiter.api.Test
     void corruptRestoreKeepsTheEncryptedBlobAndInstallsNothing() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean originalProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean originalProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean originalPlugin = CPConfig.allowAccountLogin;
         final TokenStore tokens = new TokenStore(this.dataDir);
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
@@ -109,7 +109,7 @@ class AccountRestorePolicyTest {
         final var channel = new EmbeddedChannel();
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final LobbyServerHandler handler = new LobbyServerHandler(Set.of(), new SessionRegistry(), tokens,
                     store, new dev.connectplus.identity.IdentityLinkStore(store.playersDir()),
@@ -130,7 +130,7 @@ class AccountRestorePolicyTest {
             channel.finishAndReleaseAll();
             executor.shutdownNow();
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(originalProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(originalProxy);
             CPConfig.allowAccountLogin = originalPlugin;
         }
     }
@@ -143,7 +143,7 @@ class AccountRestorePolicyTest {
     @org.junit.jupiter.api.Test
     void saveLoginOffRestoresNothingFromAnyBlob() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean originalProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean originalProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean originalPlugin = CPConfig.allowAccountLogin;
         final TokenStore tokens = new TokenStore(this.dataDir);
         final PlayerStore store = new PlayerStore(new File(this.dataDir, "players"));
@@ -155,7 +155,7 @@ class AccountRestorePolicyTest {
         final var channel = new EmbeddedChannel();
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(store, () -> null);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             final SessionRegistry registryRef = new SessionRegistry();
         final LobbyServerHandler handler = new LobbyServerHandler(Set.of(), registryRef, tokens,
@@ -173,7 +173,7 @@ class AccountRestorePolicyTest {
             channel.finishAndReleaseAll();
             executor.shutdownNow();
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(originalProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(originalProxy);
             CPConfig.allowAccountLogin = originalPlugin;
         }
     }
@@ -187,7 +187,7 @@ class AccountRestorePolicyTest {
     @org.junit.jupiter.api.Test
     void linkedBedrockSessionRestoresTheLinkedJavaAccountsCredentials() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean originalProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean originalProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean originalPlugin = CPConfig.allowAccountLogin;
         final var client = new EmbeddedChannel();
         final var lobby = new EmbeddedChannel();
@@ -198,7 +198,7 @@ class AccountRestorePolicyTest {
         final var coordinator = new dev.connectplus.session.AccountSessionCoordinator(
                 new PlayerStore(new File(this.dataDir, "players")), () -> null);
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             // Seed B's profile with a restorable (far-future, network-free) token.
             final TokenStore tokens = new TokenStore(this.dataDir);
@@ -256,7 +256,7 @@ class AccountRestorePolicyTest {
             lobby.finishAndReleaseAll();
             executor.shutdownNow();
             coordinator.shutdown();
-            ViaProxy.getConfig().setProxyOnlineMode(originalProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(originalProxy);
             CPConfig.allowAccountLogin = originalPlugin;
         }
     }

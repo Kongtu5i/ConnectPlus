@@ -101,17 +101,11 @@ public class CoreMain extends ViaProxyPlugin {
         try {
             final File configFile = new File(dataFolder, "config.yml");
             try {
-                //The targeted two-switch upgrade runs BEFORE optconfig: an older but
-                //complete config.yml gains whitelist/blacklist and merges cleanly
-                //instead of tripping the DiffMerger crash below.
+                // Keep existing access-list settings while upgrading older files.
                 dev.connectplus.config.AccessConfigDefaults.addMissingOptions(configFile.toPath());
                 this.configContext = new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(configFile));
             } catch (final RuntimeException e) {
-                //optconfig 1.1.1's DiffMerger crashes (IndexOutOfBoundsException) when an
-                //older config.yml holds fewer options than the current config class — the
-                //normal upgrade path (M7 manual verification finding). Back the file up
-                //and regenerate defaults instead of failing to enable the plugin; the
-                //user can merge their old values from the backup.
+                // Keep a recovery copy if a malformed file cannot be merged.
                 if (configFile.exists()) {
                     final File backup = new File(dataFolder, "config.yml.backup-" + System.currentTimeMillis());
                     if (!configFile.renameTo(backup)) {

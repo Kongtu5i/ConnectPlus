@@ -491,7 +491,7 @@ class AsyncIdentityResolutionTest {
         Rig(Duration resolveTimeout) {
             endpoint = new BedrockBridgeEndpoint(resolveTimeout, Duration.ofSeconds(1), Duration.ofSeconds(1));
             coordinator = new AccountSessionCoordinator(store, () -> endpoint);
-            ViaProxy.getConfig().setProxyOnlineMode(false);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(false);
             registrationId = (String) endpoint.register(Map.of("protocolVersion", 1,
                     "providerId", BedrockBridgeEndpoint.PROVIDER_ID, "providerEpoch", epoch.toString(),
                     "bridgeVersion", "test", "geyserVersion", "test", "viaproxyVersion", "3.4.13",

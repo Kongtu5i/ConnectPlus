@@ -20,7 +20,7 @@ final class WaypointState {
 
     private static boolean supports(int version) {
         return switch (version) {
-            case 771, 772, 773, 774, 775, 776, 777 -> true; // 1.21.6–26.3
+            case 771, 772, 773, 774, 775, 776, 777, 778 -> true; // 1.21.6–26.4
             default -> false;
         };
     }

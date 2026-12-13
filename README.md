@@ -10,7 +10,7 @@ ConnectPlus is a [ViaProxy](https://github.com/ViaVersion/ViaProxy) plugin. Its 
 
 Multiple players can share one proxy while choosing their own destination servers. With official Geyser-ViaProxy and the separate ConnectPlus-GeyserBridge extension installed, Bedrock players can also use the lobby and link their Bedrock account to their Java profile.
 
-This guide is for players and proxy administrators and describes **ConnectPlus 1.0.6**. The ports shown are deployment examples; use the addresses and ports configured by your administrator.
+This guide is for players and proxy administrators and describes **ConnectPlus 1.0.7**. The ports shown are deployment examples; use the addresses and ports configured by your administrator.
 
 **Players who already have a proxy address** can jump to the [player guide](#player-guide): connect to the address provided by your administrator → set a destination address in the menu → sign in with Microsoft if needed → connect. To change servers, use `/dc` to return to the lobby, then choose another server.
 
@@ -55,12 +55,12 @@ ConnectPlus is suited to a shared connection entry point for yourself, friends, 
 
 | Component | Current requirement |
 | --- | --- |
-| ConnectPlus | Current version: `1.0.6` |
+| ConnectPlus | Current version: `1.0.7` |
 | Java runtime | ConnectPlus with only a Java entry point requires at least Java 17; the Bedrock bridge requires Java 21 or later. Java 21 can be used for a combined deployment, while also meeting the hosts' own requirements |
-| ViaProxy | Use an unmodified official build. The plugin requires at least `3.4.13`; the Bedrock bridge supports the `3.4.x` series from `3.4.13` onward |
+| ViaProxy | Use official ViaProxy `3.5.0` or later and a matching bridge build for Bedrock access. |
 | Geyser-ViaProxy, for Bedrock access | Use an unmodified official `2.11.x` build, at least `2.11.3` |
 | ConnectPlus-GeyserBridge, for Bedrock identity features | A separate extension matching the ConnectPlus bridge protocol; current version: `1.0.1` |
-| Java client | The current switching logic covers Java release versions `1.7.2` through `26.3`; the installed ViaProxy must also support the client |
+| Java client | The current switching logic covers Java release versions `1.7.2` through `26.4`; the installed ViaProxy must also support the client |
 | Bedrock client | A Bedrock version supported by the installed Geyser build, signed in to an Xbox account |
 | Network | The proxy must be able to reach destination servers; account sign-in also requires access to Microsoft, Xbox, and Minecraft authentication services |
 
@@ -108,21 +108,20 @@ If the process is still running, enter `stop` in the proxy console and wait for 
 Edit the existing matching fields in **`viaproxy.yml`** in the runtime directory:
 
 ```yaml
-bind-address: 0.0.0.0:25565
+frontend:
+  bind-address: 0.0.0.0:25565
+  # Java players must authenticate at the entry point to use Microsoft account features.
+  online-mode: true
+  # Ordinary addresses enter the lobby; configure wildcard connections separately if needed.
+  wildcard-domain-handling: NONE
 
-# Ordinary connections are routed to the lobby; these are required host defaults.
-# Replace the target with a real server if you later use ordinary proxy mode.
-target-address: 127.0.0.1:1
-target-version: 1.21.4
-
-# Java players must authenticate at the entry point to use Microsoft account features.
-proxy-online-mode: true
-
-# Players sign in to their own accounts through the ConnectPlus lobby.
-auth-method: NONE
-
-# Ordinary addresses enter the lobby; configure wildcard connections separately if needed.
-wildcard-domain-handling: NONE
+backend:
+  # Ordinary connections are routed to the lobby; these are required host defaults.
+  # Replace the target with a real server if you later use ordinary proxy mode.
+  address: 127.0.0.1:1
+  version: 1.21.4
+  # Players sign in to their own accounts through the ConnectPlus lobby.
+  auth-method: NONE
 ```
 
 Edit the matching fields in **`plugins/ConnectPlus/config.yml`**:
@@ -140,7 +139,7 @@ geyser-support:
 
 These snippets show only the fields that need attention. **Update their existing values in the generated configuration, preserve other settings, and avoid adding duplicate keys.**
 
-To let Java clients enter without licensed-account authentication, you can set the host's `proxy-online-mode` to `false`. Those Java connections cannot use ConnectPlus's Microsoft account features. See [Microsoft accounts and saved sign-in](#microsoft-accounts-and-saved-sign-in) for the distinction between entry-point and destination authentication.
+To let Java clients enter without licensed-account authentication, you can set the host's `frontend.online-mode` to `false`. Those Java connections cannot use ConnectPlus's Microsoft account features. See [Microsoft accounts and saved sign-in](#microsoft-accounts-and-saved-sign-in) for the distinction between entry-point and destination authentication.
 
 ### 4. Start and verify
 
@@ -536,7 +535,7 @@ For a public shared proxy, normally leave `blockLocalTargets: true`. Destination
 | `accountLoginAllowlist` | `[]` | Player names allowed to initiate Microsoft sign-in, matched case-insensitively; an empty list permits all players meeting authentication requirements. Leave it at the default empty list: this is a legacy MiniConnect setting, and ConnectPlus provides redesigned whitelist functionality that is easier to use |
 | `geyser-support.enabled` | `false` | Allow a matching bridge extension to register and supply trusted Bedrock identities; enabling this alone does not install the extension or replace Xbox verification |
 
-**Automatic account-feature disable rule:** if both ViaProxy's `proxy-online-mode` and ConnectPlus's `geyser-support.enabled` are disabled, ConnectPlus sets `allowAccountLogin` to `false` on proxy load/start and writes it to configuration. Re-enabling an authentication path still requires the administrator to manually set `allowAccountLogin` back to `true`.
+**Automatic account-feature disable rule:** if both ViaProxy's `frontend.online-mode` and ConnectPlus's `geyser-support.enabled` are disabled, ConnectPlus sets `allowAccountLogin` to `false` on proxy load/start and writes it to configuration. Re-enabling an authentication path still requires the administrator to manually set `allowAccountLogin` back to `true`.
 
 Disabling the account-feature switch affects both Java and Bedrock connections. Asynchronous sign-in completion, switches, reconnections, and transfers must also respect the restriction. Existing bookmarks and encrypted saved tokens remain, but those credentials are not used while restricted.
 
@@ -639,7 +638,7 @@ Continue using official host JARs when upgrading. ConnectPlus and bridge updates
 
 | Symptom | What to check |
 | --- | --- |
-| Cannot connect to the Java entry point | Confirm ViaProxy is running, check `bind-address`, TCP firewall/security-group rules, and forwarding; use `cp status` to confirm the host listen address |
+| Cannot connect to the Java entry point | Confirm ViaProxy is running, check `frontend.bind-address`, TCP firewall/security-group rules, and forwarding; use `cp status` to confirm the host listen address |
 | No lobby menu after joining | Check plugin loading, `mode: lobby`, and whether you used a wildcard direct address; use the slot 5 compass if the menu was closed |
 | Bedrock client cannot connect | Check Geyser startup, supported client version, actual Bedrock port, and UDP rules/forwarding; do not use the Java TCP port as the Bedrock port |
 | Bedrock client on the same Windows machine cannot connect | Alongside listen and UDP settings, check Windows app loopback restrictions; see the loopback fix in the [official Geyser guide](https://geysermc.org/wiki/geyser/setup/self/viaproxy/) |

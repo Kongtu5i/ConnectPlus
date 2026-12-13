@@ -40,7 +40,7 @@ final class LobbyServerDataHandler extends PacketHandler {
         if (this.proxyConnection.getP2sConnectionState() != ConnectionState.PLAY || protocol == null
                 || protocol.getVersionType() != VersionType.RELEASE || protocol.isSnapshot()
                 // Server Data starts in 1.19; future layouts need an explicit audit.
-                || protocol.getVersion() < 759 || protocol.getVersion() > 777
+                || protocol.getVersion() < 759 || protocol.getVersion() > 778
                 || !(packet instanceof UnknownPacket raw)
                 || raw.packetId != MCPackets.S2C_SERVER_DATA.getId(protocol.getVersion())) return true;
         final var handshake = this.proxyConnection.getClientHandshakeAddress();
@@ -80,7 +80,7 @@ final class LobbyServerDataHandler extends PacketHandler {
     }
 
     private byte[] proxyIcon() {
-        final String path = ViaProxy.getConfig().getCustomFaviconPath();
+        final String path = ViaProxy.getConfig().getFrontend().getMotd().getFaviconPath();
         if (path == null || path.isBlank()) return null;
         if (!path.equals(this.loadedIconPath)) {
             this.loadedIconPath = path;

@@ -10,7 +10,7 @@ import net.raphimc.netminecraft.packet.UnknownPacket;
 
 import java.util.List;
 
-/** Client-format world resets for audited release protocols (1.7.2–26.3). */
+/** Client-format world resets for audited release protocols (1.7.2–26.4). */
 final class WorldReset {
     private WorldReset() { }
 

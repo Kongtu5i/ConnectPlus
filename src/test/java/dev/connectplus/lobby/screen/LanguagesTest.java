@@ -40,6 +40,18 @@ class LanguagesTest {
     }
 
     @Test
+    void oldHostRequirementIsUpdatedWithoutOverwritingTranslations() throws IOException {
+        final var dir = Files.createDirectories(dataDir.toPath().resolve("languages"));
+        final String stock = "Console.HostVersion: 'ViaProxy runtime version: {0} (supports 3.4.x, minimum 3.4.13)'\n";
+        Files.writeString(dir.resolve("en.yml"), stock);
+        Files.writeString(dir.resolve("zh.yml"), "Console.HostVersion: 'Custom {0}'\n");
+        Languages.init(dataDir);
+        assertTrue(Languages.text("en", Messages.Console.HostVersion).contains("3.5.0"));
+        assertEquals("Custom {0}", Languages.text("zh", Messages.Console.HostVersion));
+        assertTrue(Files.readString(dir.resolve("en.yml")).startsWith(stock));
+    }
+
+    @Test
     void editedPackLineWinsOverTheBuiltIn() throws IOException {
         final File dir = new File(this.dataDir, "languages");
         assertTrue(dir.mkdirs());

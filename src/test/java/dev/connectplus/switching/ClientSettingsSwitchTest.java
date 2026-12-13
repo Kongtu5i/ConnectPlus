@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ClientSettingsSwitchTest {
     @ParameterizedTest
     @ValueSource(ints = {4, 5, 47, 107, 340, 404, 498, 578, 735, 754, 758, 763,
-            764, 765, 769, 774, 776, 777})
+            764, 765, 769, 774, 776, 777, 778})
     void newBackendReceivesTheOriginalSettingsWithoutAClientResend(final int version) {
         try (final var rig = new Rig(version)) {
             final var original = settings(version, version >= 764, 12);

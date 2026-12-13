@@ -16,7 +16,7 @@ final class ScoreboardState {
     private final Set<String> objectives = new BoundedStateSet<>(4096, 1024 * 1024, value -> 64L + value.length() * 2L);
     private final Set<String> teams = new BoundedStateSet<>(4096, 1024 * 1024, value -> 64L + value.length() * 2L);
 
-    static boolean supports(int version) { return version <= 777 && WorldReset.supports(version); }
+    static boolean supports(int version) { return version <= 778 && WorldReset.supports(version); }
 
     static boolean isScoreboard(UnknownPacket packet, int version) {
         return supports(version) && (packet.packetId == MCPackets.S2C_SET_OBJECTIVE.getId(version)

@@ -40,7 +40,7 @@ public class CPConfig {
     public static int maxBookmarksPerPlayer = 50;
 
     @Option("allowAccountLogin")
-    @Description("Whether authenticated players may login with and use Microsoft accounts. Java requires proxy-online-mode=true and completed authentication; Bedrock requires geyser-support.enabled and a live verified bridge session. Forced to false on proxy load/start when proxy-online-mode=false and Geyser support is disabled. Enabling either option never re-enables this admin switch.")
+    @Description("Whether authenticated players may login with and use Microsoft accounts. Java requires frontend.online-mode=true and completed authentication; Bedrock requires geyser-support.enabled and a live verified bridge session. Forced to false on proxy load/start when frontend.online-mode=false and Geyser support is disabled. Enabling either option never re-enables this admin switch.")
     public static boolean allowAccountLogin = true;
 
     @Option("accountLoginAllowlist")

@@ -24,27 +24,10 @@ import java.util.function.Supplier;
  * addresses (before Geyser-ViaProxy rewrites them, bridge spec §2.1) and hands out
  * the per-connection id.</p>
  *
- * <p>Java auth completion: ViaProxy 3.4.13 fires {@link ClientLoggedInEvent} in BOTH
- * authentication branches — the offline/skipped branch (global online-mode off, or a
- * cancelled {@code ShouldVerifyOnlineModeEvent}) fires it with the client-supplied
- * profile, while the premium branch fires it with the encryption handler
- * ({@code MCPipeline.ENCRYPTION_ATTRIBUTE_KEY}) installed on the c2p. The handler is
- * installed BEFORE the Mojang session check, and the premium branch fires the event
- * on EVERY sub-path (LoginPacketHandler bytecode): after a successful
- * {@code hasJoinedServer} with the server-verified profile, but also after
- * {@code hasJoinedServer} returned null ("Invalid session" → kickClient) and after a
- * session-check Throwable ("Failed to authenticate" → kickClient) — in those failure
- * cases the profile is still the client-supplied one and the connection is being
- * kicked. The marker for the really-verified sub-path is therefore the encryption
- * non-null cipher AND the c2p still alive at event time: PacketCryptor creates the
- * attribute even on unencrypted connections; its existence is not proof.
- * kickClient's disconnect
- * write + CLOSE is queued on the event loop ahead of the scheduled event, so a
- * connection the session check just rejected is dead (or dying with its close
- * already initiated) before the event fires, while a genuinely verified connection
- * is alive. The global online-mode flag alone never verifies anything (plan
- * §"Java 认证完成接入"). Verified connections become VERIFIED_JAVA with the game
- * profile the session server returned; everything else starts UNVERIFIED.</p>
+ * <p>ViaProxy 3.5.0 fires {@link ClientLoggedInEvent} for both offline and
+ * authenticated clients. For 26.4 the encrypted path installs its cipher after
+ * Options Applied, before publishing the event. An active channel with the
+ * cipher installed distinguishes that path from an offline or skipped login.</p>
  *
  * <p>Bedrock: an unverified connection is offered to the registered bridge endpoint
  * (RESOLVE with the raw connection data). A VERIFIED answer for exactly this
@@ -92,7 +75,7 @@ public final class ClientIdentityCapture {
             return;
         }
         final GameProfile profile = connection.getGameProfile();
-        if (profile == null || profile.getId() == null || profile.getName() == null) {
+        if (profile == null || profile.id() == null || profile.name() == null) {
             return;
         }
         if (c2p.attr(CPAttributeKeys.CLIENT_IDENTITY).get() != null) return;
@@ -101,8 +84,8 @@ public final class ClientIdentityCapture {
         // be able to subscribe, including when the bridge answers immediately.
         if (c2p.attr(CPAttributeKeys.CLIENT_IDENTITY_RESOLUTION).setIfAbsent(resolution) != null) return;
         final ClientIdentity identity = this.isJavaAuthCompleted(c2p)
-                ? ClientIdentity.verifiedJava(profile.getId(), profile.getName(), profile.getId())
-                : ClientIdentity.unverified(profile.getId(), profile.getName());
+                ? ClientIdentity.verifiedJava(profile.id(), profile.name(), profile.id())
+                : ClientIdentity.unverified(profile.id(), profile.name());
         if (c2p.attr(CPAttributeKeys.CLIENT_IDENTITY).setIfAbsent(identity) != null) {
             resolution.complete(c2p.attr(CPAttributeKeys.CLIENT_IDENTITY).get());
             return; // The identity of this connection is already established.
@@ -115,19 +98,6 @@ public final class ClientIdentityCapture {
         }
     }
 
-    /**
-     * Whether THIS connection really completed premium verification: ViaProxy 3.4.13
-     * installs the netty encryption handler on the c2p channel in the premium branch
-     * — but BEFORE the Mojang session check, and the branch then fires
-     * ClientLoggedInEvent on every sub-path, including the kick paths
-     * ("Invalid session", "Failed to authenticate") where the profile is still the
-     * client-supplied one. On those paths kickClient's disconnect write + CLOSE is
-     * queued on the event loop ahead of the scheduled event, so a rejected
-     * connection is no longer active when the event fires. The classification
-     * therefore requires a non-null cipher AND a still-alive channel; a cancelled
-     * verification or a global online-mode flag never installs a cipher. Merely
-     * allocating the attribute, as PacketCryptor does for every client, is not proof.
-     */
     private boolean isJavaAuthCompleted(final Channel c2p) {
         // PacketCryptor allocates this attribute for every connection, including
         // offline and Geyser connections. Only an actual cipher marks the premium branch.

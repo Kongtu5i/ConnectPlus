@@ -49,10 +49,10 @@ class OfflineSwitchTest {
     @BeforeEach
     void setUp() throws Exception {
         ViaProxyTestConfig.init();
-        this.oldProxyOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        this.oldProxyOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         this.oldLogin = CPConfig.allowAccountLogin;
         this.oldRateLimit = CPConfig.maxConnectAttemptsPerMinute;
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         CPConfig.allowAccountLogin = true;
         CPConfig.maxConnectAttemptsPerMinute = 0;
         this.client = new EmbeddedChannel();
@@ -100,7 +100,7 @@ class OfflineSwitchTest {
         this.client.finishAndReleaseAll();
         this.oldBackend.finishAndReleaseAll();
         this.backend.finishAndReleaseAll();
-        ViaProxy.getConfig().setProxyOnlineMode(this.oldProxyOnline);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(this.oldProxyOnline);
         CPConfig.allowAccountLogin = this.oldLogin;
         CPConfig.maxConnectAttemptsPerMinute = this.oldRateLimit;
     }
@@ -124,7 +124,7 @@ class OfflineSwitchTest {
         final UUID offlineId = UUID.nameUUIDFromBytes("OfflinePlayer:LobbyPlayer".getBytes(StandardCharsets.UTF_8));
         assertEquals("LobbyPlayer", hello.name);
         assertEquals(offlineId, hello.uuid);
-        assertEquals(offlineId, this.pc.getGameProfile().getId());
+        assertEquals(offlineId, this.pc.getGameProfile().id());
         assertNull(hello.key);
         assertNull(hello.keySignature);
         assertNull(hello.expiresAt);

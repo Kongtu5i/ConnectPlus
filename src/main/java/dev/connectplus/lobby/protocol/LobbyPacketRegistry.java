@@ -64,7 +64,7 @@ public class LobbyPacketRegistry extends DefaultPacketRegistry {
         this.registerPacket(MCPackets.C2S_CONTAINER_BUTTON_CLICK, C2SContainerButtonClickPacket::new);
         this.registerPacket(MCPackets.C2S_SET_CARRIED_ITEM, dev.connectplus.lobby.protocol.packets.play.c2s.C2SSetCarriedItemPacket::new);
         this.registerPacket(MCPackets.C2S_USE_ITEM, dev.connectplus.lobby.protocol.packets.play.c2s.C2SUseItemPacket::new);
-        this.registerPacket(MCPackets.C2S_SWING, dev.connectplus.lobby.protocol.packets.play.c2s.C2SSwingPacket::new);
+        this.registerPacket(MCPackets.C2S_PUNCH, dev.connectplus.lobby.protocol.packets.play.c2s.C2SSwingPacket::new);
         this.registerPacket(MCPackets.C2S_USE_ITEM_ON, dev.connectplus.lobby.protocol.packets.play.c2s.C2SUseItemOnPacket::new);
         this.registerPacket(MCPackets.C2S_PLAYER_ACTION, dev.connectplus.lobby.protocol.packets.play.c2s.C2SPlayerActionPacket::new);
         this.registerPacket(MCPackets.C2S_SET_CREATIVE_MODE_SLOT, dev.connectplus.lobby.protocol.packets.play.c2s.C2SSetCreativeModeSlotPacket::new);

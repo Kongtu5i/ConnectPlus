@@ -48,15 +48,15 @@ class SwitchAccountLeaseTest {
     @BeforeEach
     void setUp() {
         ViaProxyTestConfig.init();
-        this.oldProxyOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        this.oldProxyOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         this.oldAccountLogin = CPConfig.allowAccountLogin;
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         CPConfig.allowAccountLogin = true;
     }
 
     @AfterEach
     void tearDown() {
-        ViaProxy.getConfig().setProxyOnlineMode(this.oldProxyOnline);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(this.oldProxyOnline);
         CPConfig.allowAccountLogin = this.oldAccountLogin;
         dev.connectplus.switching.SwitchEngine.setAccountLeaseValidator(null);
     }
@@ -122,7 +122,7 @@ class SwitchAccountLeaseTest {
     @Test
     void verifiedBedrockAccountSurvivesTheLaunchGateWithJavaEntryAuthOff() {
         final boolean oldGeyser = CPConfig.GeyserSupport.enabled;
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.GeyserSupport.enabled = true;
         final UUID connectionId = UUID.randomUUID();
         final var pc = newCachePc(connectionId);

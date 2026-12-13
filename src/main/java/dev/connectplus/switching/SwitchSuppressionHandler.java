@@ -38,6 +38,9 @@ import dev.connectplus.lobby.screen.Messages;
 import net.raphimc.netminecraft.packet.impl.play.S2CPlayStartConfigurationPacket;
 import net.raphimc.netminecraft.packet.impl.play.S2CPlayTransferPacket;
 import net.raphimc.viaproxy.proxy.packethandler.PacketHandler;
+import net.raphimc.viaproxy.proxy.packethandler.CompressionPacketHandler;
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.ConnectionOptionsProvider;
 import net.raphimc.viaproxy.proxy.session.ProxyConnection;
 import net.raphimc.viaproxy.proxy.util.ChannelUtil;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
@@ -397,7 +400,7 @@ public class SwitchSuppressionHandler extends PacketHandler {
         if (this.proxyConnection.getP2sConnectionState() != ConnectionState.PLAY
                 || protocol.getVersionType() != com.viaversion.viaversion.api.protocol.version.VersionType.RELEASE
                 || protocol.isSnapshot() || protocol.olderThan(ProtocolVersion.v1_13)
-                || protocol.getOriginalVersion() > 777
+                || protocol.getOriginalVersion() > 778
                 || !(packet instanceof UnknownPacket raw)
                 || raw.packetId != MCPackets.S2C_COMMANDS.getId(protocol.getVersion())) return;
         raw.data = dev.connectplus.commands.ExitCommandTree.append(raw.data);
@@ -599,7 +602,7 @@ public class SwitchSuppressionHandler extends PacketHandler {
                 DebugLog.log("[Switch:{}] login success received ({} ms)", job.target().playerName(), job.elapsedMillis());
                 job.setBackendPlayerUuid(profile.uuid);
                 this.runRemainingHandlers(packet, listeners);
-                this.advanceAfterLoginSuccess(job);
+                this.advanceAfterLoginSuccess(job, profile.options);
                 this.clientConfiguration.loggedIn(job);
                 return false;
             }
@@ -673,6 +676,10 @@ public class SwitchSuppressionHandler extends PacketHandler {
             if (handler == this) {
                 continue;
             }
+            // 3.5.0 would send another login compression packet to an already
+            // playing frontend. Only the new backend needs to negotiate options.
+            if (packet instanceof S2CLoginGameProfilePacket && handler instanceof CompressionPacketHandler
+                    && this.proxyConnection.getClientVersion().newerThanOrEqualTo(ProtocolVersion.v26_4)) continue;
             if (!handler.handleP2S(packet, listeners)) {
                 return false;
             }
@@ -763,14 +770,27 @@ public class SwitchSuppressionHandler extends PacketHandler {
      * progression (the p2s registry and the Via codec are client-version based), the
      * client state is never touched.
      */
-    private void advanceAfterLoginSuccess(final SwitchJob job) {
+    private void advanceAfterLoginSuccess(final SwitchJob job, final byte options) {
         final Channel p2s = this.proxyConnection.getChannel();
         if (this.proxyConnection.getClientVersion().newerThanOrEqualTo(ProtocolVersion.v1_20_2)) {
+            final boolean negotiate = options != 0 && this.proxyConnection.getClientVersion().newerThanOrEqualTo(ProtocolVersion.v26_4);
+            final ConnectionOptionsProvider provider = negotiate ? Via.getManager().getProviders().get(ConnectionOptionsProvider.class) : null;
+            final int threshold = negotiate ? this.proxyConnection.getPacketHandler(CompressionPacketHandler.class).getServerCompressionThreshold() : -1;
+            if (negotiate) provider.applyInbound(this.proxyConnection.getUserConnection(), options, threshold);
             //The proxy plays the client's role: acknowledge the login towards the new
             //backend while the registry is still in LOGIN, then advance to CONFIGURATION.
             p2s.writeAndFlush(new C2SLoginAcknowledgedPacket()).addListener((ChannelFutureListener) future -> {
                 if (future.isSuccess() && this.currentJob.get() == job && job.isSwitching()
                         && this.proxyConnection.getChannel() == p2s) {
+                    // The acknowledgement itself must still use the old outbound encoding.
+                    if (negotiate) {
+                        try {
+                            provider.applyOutbound(this.proxyConnection.getUserConnection(), options, threshold);
+                        } catch (RuntimeException error) {
+                            this.fail(job, error.toString());
+                            return;
+                        }
+                    }
                     this.proxyConnection.setP2sConnectionState(ConnectionState.CONFIGURATION);
                     this.clientSettings.replay(job, p2s, ConnectionState.CONFIGURATION);
                     this.restoreP2sAutoRead(p2s);

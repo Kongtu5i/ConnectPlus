@@ -93,7 +93,7 @@ class TabListSwitchTest {
         } finally { bytes.release(); }
     }
 
-    @ParameterizedTest @ValueSource(ints = {4, 5, 47, 340, 758, 759, 760, 761, 764, 765, 768, 769, 775, 776, 777})
+    @ParameterizedTest @ValueSource(ints = {4, 5, 47, 340, 758, 759, 760, 761, 764, 765, 768, 769, 775, 776, 777, 778})
     void returningToLobbyRemovesThePreviousServersPlayerEntriesBeforeItsWorldReset(int version) throws Exception {
         setup(version);
         forward(PlayerListPackets.add(version, oldPlayer));
@@ -107,7 +107,7 @@ class TabListSwitchTest {
         assertNull(handler.currentJob());
     }
 
-    @ParameterizedTest @ValueSource(ints = {47, 759, 761, 765, 769, 776, 777})
+    @ParameterizedTest @ValueSource(ints = {47, 759, 761, 765, 769, 776, 777, 778})
     void removePacketsAndRepeatedAddsLeaveOnlyStillPresentEntriesToClear(int version) throws Exception {
         setup(version);
         forward(PlayerListPackets.add(version, oldPlayer, otherOldPlayer));

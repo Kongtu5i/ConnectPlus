@@ -242,10 +242,10 @@ class SwitchSuppressionHandlerTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(ints = {47, 765, 769, 774})
     void cachedAccountCannotAuthenticateAfterProxyOnlineModeIsDisabled(final int clientVersion) {
-        final boolean online = net.raphimc.viaproxy.ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean online = net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean allowed = dev.connectplus.config.CPConfig.allowAccountLogin;
         try {
-            net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(false);
+            net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(false);
             dev.connectplus.config.CPConfig.allowAccountLogin = true;
             this.pc.setClientVersion(ProtocolVersion.getProtocol(clientVersion));
             this.pc.setServerVersion(ProtocolVersion.getProtocol(clientVersion));
@@ -275,7 +275,7 @@ class SwitchSuppressionHandlerTest {
             assertEquals(1, this.owner.failed.size());
             assertNoOutbound(this.c2p);
         } finally {
-            net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(online);
+            net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(online);
             dev.connectplus.config.CPConfig.allowAccountLogin = allowed;
         }
     }
@@ -283,11 +283,11 @@ class SwitchSuppressionHandlerTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({"true,true", "false,true", "true,false"})
     void bedrockBackendAuthenticationUsesItsTrustedIdentityAndAdminSetting(final boolean allowed, final boolean currentLease) {
-        final boolean oldOnline = net.raphimc.viaproxy.ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldOnline = net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = dev.connectplus.config.CPConfig.allowAccountLogin;
         final boolean oldGeyser = dev.connectplus.config.CPConfig.GeyserSupport.enabled;
         try {
-            net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(false);
+            net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(false);
             dev.connectplus.config.CPConfig.allowAccountLogin = allowed;
             dev.connectplus.config.CPConfig.GeyserSupport.enabled = true;
             dev.connectplus.testutil.TestClientIdentity.bedrock(this.c2p,
@@ -314,7 +314,7 @@ class SwitchSuppressionHandlerTest {
             assertEquals(allowed && currentLease ? 0 : 1, this.owner.failed.size());
         } finally {
             SwitchEngine.setAccountLeaseValidator(null);
-            net.raphimc.viaproxy.ViaProxy.getConfig().setProxyOnlineMode(oldOnline);
+            net.raphimc.viaproxy.ViaProxy.getConfig().getFrontend().setOnlineMode(oldOnline);
             dev.connectplus.config.CPConfig.allowAccountLogin = oldLogin;
             dev.connectplus.config.CPConfig.GeyserSupport.enabled = oldGeyser;
         }
@@ -424,7 +424,7 @@ class SwitchSuppressionHandlerTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(ints = {764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777})
+    @org.junit.jupiter.params.provider.ValueSource(ints = {764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778})
     void targetRegistriesReachTheClientBeforeTheBackendCanSendChunks(final int version) {
         this.pc.setClientVersion(ProtocolVersion.getProtocol(version));
         this.pc.setP2sConnectionState(ConnectionState.LOGIN);
@@ -667,7 +667,7 @@ class SwitchSuppressionHandlerTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(ints = {764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777})
+    @org.junit.jupiter.params.provider.ValueSource(ints = {764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778})
     void modernSwitchWritesJoinThenRespawnWithNoOldPlayerData(final int version) {
         this.pc.setClientVersion(ProtocolVersion.getProtocol(version));
         this.p2s.attr(MCPipeline.PACKET_REGISTRY_ATTRIBUTE_KEY).set(new DefaultPacketRegistry(true, version));
@@ -706,7 +706,7 @@ class SwitchSuppressionHandlerTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(ints = {775, 776, 777})
+    @org.junit.jupiter.params.provider.ValueSource(ints = {775, 776, 777, 778})
     void modernLobbyReturnWritesJoinThenResetAndReleasesSwitch(final int version) {
         this.pc.setClientVersion(ProtocolVersion.getProtocol(version));
         this.p2s.attr(MCPipeline.PACKET_REGISTRY_ATTRIBUTE_KEY).set(new DefaultPacketRegistry(true, version));

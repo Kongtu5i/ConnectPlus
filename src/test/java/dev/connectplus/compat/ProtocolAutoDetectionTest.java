@@ -51,7 +51,7 @@ class ProtocolAutoDetectionTest {
                 requested -> requested < 0 ? -1 : null));
     }
 
-    @ParameterizedTest @ValueSource(ints = {575, 578, 777}) @Timeout(15)
+    @ParameterizedTest @ValueSource(ints = {575, 578, 777, 778}) @Timeout(15)
     void velocityEchoDoesNotMistakeTheClientForTheTargetVersion(int clientProtocol) {
         assertEquals(765, probeFixture(clientProtocol, requested -> requested < 0 ? 765 : requested),
                 "Velocity mirrors supported clients but exposes its maximum for an unknown status protocol");

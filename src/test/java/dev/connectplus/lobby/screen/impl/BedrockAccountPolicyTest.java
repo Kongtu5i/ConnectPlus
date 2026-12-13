@@ -47,14 +47,14 @@ class BedrockAccountPolicyTest {
     @BeforeEach
     void savePolicy() {
         ViaProxyTestConfig.init();
-        this.oldProxyOnline = ViaProxy.getConfig().isProxyOnlineMode();
+        this.oldProxyOnline = ViaProxy.getConfig().getFrontend().isOnlineMode();
         this.oldLogin = CPConfig.allowAccountLogin;
         this.oldGeyser = CPConfig.GeyserSupport.enabled;
     }
 
     @AfterEach
     void restorePolicy() {
-        ViaProxy.getConfig().setProxyOnlineMode(this.oldProxyOnline);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(this.oldProxyOnline);
         CPConfig.allowAccountLogin = this.oldLogin;
         CPConfig.GeyserSupport.enabled = this.oldGeyser;
     }
@@ -73,7 +73,7 @@ class BedrockAccountPolicyTest {
     })
     void loginCompletionAndBackendHandoffUseTheAuthenticatedConnection(
             String kind, boolean online, boolean login, boolean geyser, boolean expected) throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(online);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(online);
         CPConfig.allowAccountLogin = login;
         CPConfig.GeyserSupport.enabled = geyser;
         try (Rig rig = new Rig(kind, false)) {
@@ -95,7 +95,7 @@ class BedrockAccountPolicyTest {
 
     @Test
     void bedrockLoginCompletionRechecksTheAdminDisableAfterEncryption() throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig("BEDROCK", true)) {
@@ -108,7 +108,7 @@ class BedrockAccountPolicyTest {
 
     @Test
     void offlineConnectionPreservesTheBedrockLoginButOmitsItsCredentials() throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig("BEDROCK", false)) {
@@ -129,7 +129,7 @@ class BedrockAccountPolicyTest {
 
     @Test
     void stoppedProviderCannotReusePreviouslyVerifiedCredentials() throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig("BEDROCK", false)) {
@@ -144,7 +144,7 @@ class BedrockAccountPolicyTest {
 
     @Test
     void enablingSaveLoginRechecksPermissionAfterEncryption() throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig("BEDROCK", true)) {
@@ -162,7 +162,7 @@ class BedrockAccountPolicyTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {"SESSION_CLOSED", "COPIED_CHANNEL", "CHANGED_CONNECTION", "MISSING_PROVIDER"})
     void aBridgeProofMustStillBelongToThisLiveConnection(String invalidation) throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         EmbeddedChannel other = new EmbeddedChannel();
@@ -193,7 +193,7 @@ class BedrockAccountPolicyTest {
 
     @Test
     void disabledAccountPolicyCannotEraseStoredLoginByChangingTheSaveToggle() throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig("BEDROCK", false)) {
@@ -208,7 +208,7 @@ class BedrockAccountPolicyTest {
     @CsvSource({"true,false,true,true", "false,false,true,false", "true,true,true,false", "true,false,false,false"})
     void transferConfirmationCarriesTheConnectionIdAndChecksAccountPermission(
             boolean loginAllowed, boolean offline, boolean currentLease, boolean expectedAccount) throws Exception {
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
         try (Rig rig = new Rig("BEDROCK", false)) {

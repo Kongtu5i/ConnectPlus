@@ -15,7 +15,7 @@ import net.raphimc.viaproxy.proxy.external_interface.ExternalInterface;
 import net.raphimc.viaproxy.proxy.session.ProxyConnection;
 import net.raphimc.viaproxy.proxy.session.UserOptions;
 import net.raphimc.viaproxy.util.AddressUtil;
-import net.raphimc.viaproxy.util.ProtocolVersionDetector;
+import net.raphimc.viaproxy.util.StatusPingUtil;
 import net.raphimc.viaproxy.ViaProxy;
 import net.raphimc.viaproxy.protocoltranslator.ProtocolTranslator;
 
@@ -64,12 +64,12 @@ public final class CompatSwitchSupport {
      * Wraps the ConnectPlus account into ViaProxy's UserOptions for the backend login.
      */
     public static UserOptions userOptions(@Nullable final CPAccount account) {
-        return new UserOptions(null, CpAccounts.unwrapViaProxyAccount(account));
+        return new UserOptions(CpAccounts.unwrapViaProxyAccount(account));
     }
 
     /**
      * The public Auto Detect selector is a request to probe, not a wire protocol.
-     * Its field is supported on official ViaProxy 3.4.13 and 3.4.14. Recognize
+     * Its field is supported on official ViaProxy 3.5.0. Recognize
      * only that native placeholder and the plugin's unset (null) representation.
      */
     public static boolean isAutomaticVersion(@Nullable final ProtocolVersion version) {
@@ -85,13 +85,6 @@ public final class CompatSwitchSupport {
      * the status connection. Never block the switch on that reader for TCP targets.
      * Non-TCP addresses retain the host's transport support.</p>
      *
-     * <p>ViaProxy moved its helper between releases (3.4.13:
-     * {@code ProtocolVersionDetector.get}, sync; 3.4.14: removed,
-     * {@code StatusPingUtil.detectProtocolVersion}, async-future), so the call
-     * goes through the 3.4.13 name first and reflectively falls back to the
-     * 3.4.14 one — a hard reference to either name crashes the other release
-     * with NoSuchFieldError/NoClassDefFoundError mid-connection (public
-     * deployment finding).</p>
      */
     public static ProtocolVersion detectProtocolVersion(final SocketAddress address, final ProtocolVersion clientVersion) {
         ProtocolVersion advertised = null;
@@ -149,17 +142,13 @@ public final class CompatSwitchSupport {
                     + response.version.protocol + " (" + response.version.name + ")");
         }
         try {
-            return ProtocolVersionDetector.get(address, probeVersion);
-        } catch (final NoSuchMethodError | NoClassDefFoundError legacyRemoved) {
-            try {
-                final Class<?> statusPingUtil = Class.forName("net.raphimc.viaproxy.util.StatusPingUtil");
-                final java.util.concurrent.Future<?> future = (java.util.concurrent.Future<?>) statusPingUtil
-                        .getMethod("detectProtocolVersion", SocketAddress.class, ProtocolVersion.class)
-                        .invoke(null, address, probeVersion);
-                return (ProtocolVersion) future.get(30, java.util.concurrent.TimeUnit.SECONDS);
-            } catch (final Exception e) {
-                throw new IllegalStateException("Protocol auto detection failed (" + e + ")", e);
-            }
+            return StatusPingUtil.detectProtocolVersion(address, probeVersion)
+                    .get(30, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (final InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Protocol detection interrupted", e);
+        } catch (final java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+            throw new IllegalStateException("Protocol auto detection failed", e);
         }
     }
 
@@ -188,7 +177,7 @@ public final class CompatSwitchSupport {
      * Whether ViaProxy is configured to send an HAProxy preamble to backends.
      */
     public static boolean useBackendHaProxy() {
-        return ViaProxy.getConfig().useBackendHaProxy();
+        return ViaProxy.getConfig().getBackend().useHaProxy();
     }
 
 }

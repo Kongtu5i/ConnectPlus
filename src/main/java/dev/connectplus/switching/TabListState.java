@@ -22,7 +22,7 @@ final class TabListState {
     private final Set<String> legacyNames = new BoundedStateSet<>(65536, 4 * 1024 * 1024, value -> 64L + value.length() * 2L);
     private static final int MAX_ENTRIES = 65536;
 
-    static boolean supports(int version) { return version <= 777 && WorldReset.supports(version); }
+    static boolean supports(int version) { return version <= 778 && WorldReset.supports(version); }
 
     static boolean isPlayerList(UnknownPacket packet, int version) {
         if (!supports(version)) return false;

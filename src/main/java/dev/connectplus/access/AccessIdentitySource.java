@@ -79,7 +79,7 @@ public final class AccessIdentitySource {
             return identity.wireUuid();
         }
         final GameProfile profile = connection.getGameProfile();
-        return profile != null ? profile.getId() : null;
+        return profile != null ? profile.id() : null;
     }
 
     private String wireName(final ClientIdentity identity, final ProxyConnection connection) {
@@ -87,6 +87,6 @@ public final class AccessIdentitySource {
             return identity.wireName();
         }
         final GameProfile profile = connection.getGameProfile();
-        return profile != null ? profile.getName() : null;
+        return profile != null ? profile.name() : null;
     }
 }

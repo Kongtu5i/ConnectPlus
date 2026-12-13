@@ -11,17 +11,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * The M7 manual-verification finding: optconfig 1.1.1's DiffMerger crashes when an
- * older config.yml holds fewer options than the current config class (the normal
- * plugin upgrade path). The loader throws IndexOutOfBoundsException, which
- * CoreMain catches, backs the file up and regenerates defaults. This test pins
- * the crash precondition (so an optconfig upgrade that fixes the merger shows up
- * here) and the recovery contract CoreMain relies on.
- */
+/** Upgrade incomplete CP files with the configuration library supplied by ViaProxy 3.5.0. */
 class ConfigUpgradeTest {
 
     @Test
@@ -66,36 +58,35 @@ class ConfigUpgradeTest {
             """;
 
     @Test
-    void outdatedConfigCrashesTheMergerSoCoreMainMustRecover(@TempDir final Path dir) throws IOException {
-        final File configFile = dir.resolve("config.yml").toFile();
-        Files.writeString(configFile.toPath(), OLD_CONFIG);
-
-        //Precondition: the optconfig merger really throws for this file (IndexOutOfBounds
-        //on 1.1.1). If a future optconfig version merges cleanly, this test fails and
-        //CoreMain's recovery becomes dead code that can be removed.
-        assertThrows(RuntimeException.class,
-                () -> new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(configFile)),
-                "optconfig must still crash on outdated configs for the CoreMain recovery to matter");
-
-        //Recovery contract: with the broken file moved away, a fresh load regenerates
-        //defaults — this is what CoreMain does after backing the file up.
-        assertTrue(configFile.renameTo(dir.resolve("config.yml.backup").toFile()),
-                "the broken config must be movable (backup step)");
-        assertDoesNotThrow(() -> new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(configFile)));
-        assertEquals("lobby", CPConfig.mode, "defaults must be restored after recovery");
-        final String regenerated = Files.readString(configFile.toPath());
-        assertTrue(regenerated.contains("kickPolicy"), "the regenerated config must hold the new options");
-    }
-
-    private static void assertDoesNotThrow(final ThrowingRunnable runnable) {
+    void outdatedConfigIsMergedWithoutLosingCustomValues(@TempDir final Path dir) throws IOException {
+        final Path file = dir.resolve("config.yml");
+        Files.writeString(file, OLD_CONFIG.replace("switchTimeoutSeconds: 15", "switchTimeoutSeconds: 27"));
         try {
-            runnable.run();
-        } catch (final Exception e) {
-            throw new AssertionError("Expected the load to succeed, got: " + e, e);
+            AccessConfigDefaults.addMissingOptions(file);
+            new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(file.toFile()));
+            assertEquals(27, CPConfig.switchTimeoutSeconds);
+            final String merged = Files.readString(file);
+            assertTrue(merged.contains("switchTimeoutSeconds: 27"));
+            assertTrue(merged.contains("kickPolicy:"));
+            assertTrue(merged.contains("whitelist: false"));
+        } finally {
+            CPConfig.switchTimeoutSeconds = 15;
         }
     }
 
-    private interface ThrowingRunnable {
-        void run() throws Exception;
+    @Test
+    void viaProxyMigratesHostOptionsToTheSectionsReadByConnectPlus(@TempDir final Path dir) throws IOException {
+        final Path file = dir.resolve("viaproxy.yml");
+        Files.writeString(file, """
+                config-version: 1
+                proxy-online-mode: true
+                custom-favicon-path: server-icon.png
+                backend-haproxy: true
+                """);
+        final var host = net.raphimc.viaproxy.protocoltranslator.viaproxy.ViaProxyConfig.create(file.toFile());
+        assertTrue(host.getFrontend().isOnlineMode());
+        assertEquals("server-icon.png", host.getFrontend().getMotd().getFaviconPath());
+        assertTrue(host.getBackend().useHaProxy());
+        assertTrue(Files.readString(file).contains("config-version: 2"));
     }
 }

@@ -2,7 +2,7 @@ plugins {
     id "java-library"
 }
 
-version = "1.0.6"
+version = "1.0.7"
 
 base {
     archivesName = "ConnectPlus"
@@ -53,15 +53,17 @@ repositories {
 }
 
 dependencies {
-    compileOnly "net.raphimc:ViaProxy:3.4.13"
+    compileOnly "net.raphimc:ViaProxy:3.5.0"
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
-    testImplementation "net.raphimc.netminecraft:all:3.1.7"
-    testImplementation "io.netty:netty-all:4.2.18.Final"
+    testImplementation "net.raphimc.netminecraft:all:3.1.8"
+    testImplementation "io.netty:netty-all:4.2.21.Final"
     testImplementation "com.google.code.gson:gson:2.14.0"
-    testImplementation "net.raphimc:ViaProxy:3.4.13"
+    // The published ViaProxy jar bundles its runtime, including NetherNet.
+    // Avoid resolving duplicate, timestamped native dependencies in the test JVM.
+    testImplementation("net.raphimc:ViaProxy:3.5.0") { transitive = false }
 }
 
 test {

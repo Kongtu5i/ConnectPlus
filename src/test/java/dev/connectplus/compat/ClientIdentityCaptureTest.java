@@ -198,7 +198,7 @@ class ClientIdentityCaptureTest {
     @Test
     void anEmptyEncryptionAttributeFromTheRealPacketCryptorDoesNotVerifyJava() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final EmbeddedChannel client = new EmbeddedChannel(new PacketCryptor());
         try {
             assertEquals(true, client.hasAttr(MCPipeline.ENCRYPTION_ATTRIBUTE_KEY));
@@ -217,7 +217,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aBedrockConnectionWithTheRealPacketCryptorStillResolvesThroughTheBridge() throws Exception {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final DeferredProvider provider = new DeferredProvider();
         final EmbeddedChannel client = new EmbeddedChannel(new PacketCryptor());
         try {
@@ -240,7 +240,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aReallyVerifiedJavaLoginBecomesVerifiedJava() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final EmbeddedChannel client = new EmbeddedChannel();
         final ProxyConnection proxy = proxyOf(client);
         final UUID verifiedUuid = UUID.randomUUID();
@@ -269,7 +269,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aKickedConnectionNeverGetsVerifiedJavaAndNeverResolves() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final DeferredProvider provider = new DeferredProvider();
         final EmbeddedChannel client = new EmbeddedChannel();
         final ClientIdentityCapture capture = captureOver(provider.endpoint);
@@ -303,7 +303,7 @@ class ClientIdentityCaptureTest {
         // The global switch is on, but verification was skipped (cancelled auth event):
         // ViaProxy never installed the encryption handler and the profile is the
         // client-supplied one.
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final EmbeddedChannel client = new EmbeddedChannel();
         final ProxyConnection proxy = proxyOf(client);
         final UUID clientClaimedUuid = UUID.randomUUID();
@@ -323,7 +323,7 @@ class ClientIdentityCaptureTest {
     @Test
     void theGlobalOnlineModeFlagAloneNeverVerifies() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         final EmbeddedChannel client = new EmbeddedChannel();
         final ProxyConnection proxy = proxyOf(client);
         proxy.setGameProfile(new GameProfile(
@@ -340,7 +340,7 @@ class ClientIdentityCaptureTest {
     @Test
     void noMatchNeverProducesAJavaIdentity() throws Exception {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         final DeferredProvider provider = new DeferredProvider();
         final EmbeddedChannel client = new EmbeddedChannel();
         final ClientIdentityCapture capture = captureOver(provider.endpoint);
@@ -364,7 +364,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aVerifiedBridgeResponseBindsTheBedrockIdentityToTheChannel() throws Exception {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         final DeferredProvider provider = new DeferredProvider();
         final EmbeddedChannel client = new EmbeddedChannel();
         final ClientIdentityCapture capture = captureOver(provider.endpoint);
@@ -393,7 +393,7 @@ class ClientIdentityCaptureTest {
     @Test
     void twoSessionsFromTheSameIpStaySeparate() throws Exception {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         // Both connections come from the same NAT address and cannot be told apart by
         // IP; the association must be per-channel/connectionId.
         final InetSocketAddress sharedRemote = new InetSocketAddress("192.0.2.7", 53535);
@@ -442,7 +442,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aTimedOutResolveStaysUnverifiedAndLateAnswersGrantNothing() throws Exception {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         final BedrockBridgeEndpoint endpoint =
                 new BedrockBridgeEndpoint(Duration.ofMillis(60), Duration.ofMillis(60), Duration.ofMillis(60));
         final List<CompletableFuture<Map<String, Object>>> pending = new ArrayList<>();
@@ -517,7 +517,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aConnectionWithoutPreCaptureIsNeverResolved() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         final List<Map<String, Object>> requests = new CopyOnWriteArrayList<>();
         final BedrockBridgeEndpoint endpoint = new BedrockBridgeEndpoint();
         assertEquals("REGISTERED", endpoint.register(descriptor(), request -> {
@@ -540,7 +540,7 @@ class ClientIdentityCaptureTest {
     @Test
     void repeatedLoginEventsDoNotReplaceTheIdentity() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final EmbeddedChannel client = new EmbeddedChannel();
         final ProxyConnection proxy = proxyOf(client);
         proxy.setGameProfile(new GameProfile(UUID.randomUUID(), "PremiumPlayer"));
@@ -568,7 +568,7 @@ class ClientIdentityCaptureTest {
     @Test
     void aDisabledBridgeKeepsBedrockUnverifiedWhileVerifiedJavaJoinsStillWork() {
         ViaProxyTestConfig.init();
-        ViaProxy.getConfig().setProxyOnlineMode(false);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(false);
         CPConfig.GeyserSupport.enabled = false; // the default; restoreGeyserSupport undoes this
         final BedrockBridgeEndpoint endpoint = new BedrockBridgeEndpoint();
 
@@ -593,7 +593,7 @@ class ClientIdentityCaptureTest {
         assertEquals(ClientIdentity.Kind.UNVERIFIED, bedrockIdentity.kind(),
                 "with the bridge disabled no bedrock identity can be verified");
 
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         final EmbeddedChannel javaClient = new EmbeddedChannel();
         final ProxyConnection javaProxy = proxyOf(javaClient);
         final UUID verifiedUuid = UUID.randomUUID();

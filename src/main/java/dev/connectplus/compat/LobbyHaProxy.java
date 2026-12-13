@@ -45,12 +45,12 @@ public class LobbyHaProxy {
         final var connection = event.getProxyConnection();
         final var client = connection.getC2P();
         final var profile = connection.getGameProfile();
-        if (client == null || profile == null || profile.getId() == null || profile.getName() == null
+        if (client == null || profile == null || profile.id() == null || profile.name() == null
                 || !Boolean.TRUE.equals(client.attr(CPAttributeKeys.ENABLE_HAPROXY).get())) return;
         // This event follows client authentication and precedes fillPlayerData.
         // Store once on c2p: p2s resets and target accounts must not change the owner
         // of persisted lobby data. Old login packets cannot carry this UUID.
-        client.attr(CPAttributeKeys.PLAYER_IDENTITY).setIfAbsent(new PlayerIdentity(profile.getId(), profile.getName()));
+        client.attr(CPAttributeKeys.PLAYER_IDENTITY).setIfAbsent(new PlayerIdentity(profile.id(), profile.name()));
     }
 
     @EventHandler
@@ -60,7 +60,7 @@ public class LobbyHaProxy {
         }
         // The per-connection forwarding below conflicts with ViaProxy's global backend
         // HAProxy handling, so the global handling is turned off for lobby mode.
-        ViaProxy.getConfig().setBackendHaProxy(false);
+        ViaProxy.getConfig().getBackend().setHaProxy(false);
         CoreMain.logger().info("Disabled global backend HAProxy handling; ConnectPlus forwards HAProxy data per lobby connection");
     }
 

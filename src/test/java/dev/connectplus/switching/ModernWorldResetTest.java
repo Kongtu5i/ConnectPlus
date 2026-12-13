@@ -30,8 +30,8 @@ class ModernWorldResetTest {
     @Test
     void futureProtocolStillRequiresAnAudit() {
         final var error = assertThrows(IllegalArgumentException.class,
-                () -> WorldReset.fromJoin(new UnknownPacket(0, new byte[0]), 778));
-        assertEquals("Unaudited world reset protocol: 778", error.getMessage());
+                () -> WorldReset.fromJoin(new UnknownPacket(0, new byte[0]), 779));
+        assertEquals("Unaudited world reset protocol: 779", error.getMessage());
     }
 
     @Test
@@ -56,7 +56,7 @@ class ModernWorldResetTest {
     }
 
     @ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(ints = {48, 750, 778, 800, 1073742601})
+    @org.junit.jupiter.params.provider.ValueSource(ints = {48, 750, 779, 800, 1073742601})
     void unknownGapsAndFutureProtocolsAreRejectedByTheDecoder(final int version) {
         final var error = assertThrows(IllegalArgumentException.class,
                 () -> WorldReset.fromJoin(new UnknownPacket(0, new byte[0]), version));
@@ -77,5 +77,21 @@ class ModernWorldResetTest {
                 MCPackets.S2C_LOGIN.getId(777));
         assertEquals(com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3.RESPAWN.getId(),
                 MCPackets.S2C_RESPAWN.getId(777));
+    }
+
+    @Test
+    void java26_4OmitsSeedAndDebugAndRejectsOldLayout() {
+        final int version = com.viaversion.viaversion.api.protocol.version.ProtocolVersion.v26_4.getVersion();
+        assertEquals(778, version);
+        assertEquals(0x33, MCPackets.S2C_LOGIN.getId(version));
+        assertEquals(0x55, MCPackets.S2C_RESPAWN.getId(version));
+        for (boolean death : new boolean[]{false, true}) {
+            final var join = ModernWorldPackets.join(version, death, true, true, true);
+            final var reset = WorldReset.fromJoin(join, version).get(0);
+            assertEquals(0x55, reset.packetId);
+            assertArrayEquals(ModernWorldPackets.respawn(version, death, true), reset.data);
+            assertEquals(ModernWorldPackets.respawn(777, death, true).length - 9, reset.data.length);
+        }
+        assertThrows(IllegalArgumentException.class, () -> WorldReset.fromJoin(ModernWorldPackets.join(777), version));
     }
 }

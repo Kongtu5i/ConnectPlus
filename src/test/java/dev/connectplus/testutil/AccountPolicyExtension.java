@@ -12,16 +12,16 @@ public final class AccountPolicyExtension implements BeforeEachCallback, AfterEa
 
     @Override public void beforeEach(ExtensionContext context) {
         ViaProxyTestConfig.init();
-        online = ViaProxy.getConfig().isProxyOnlineMode();
+        online = ViaProxy.getConfig().getFrontend().isOnlineMode();
         login = CPConfig.allowAccountLogin;
         geyser = CPConfig.GeyserSupport.enabled;
-        ViaProxy.getConfig().setProxyOnlineMode(true);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true);
         CPConfig.allowAccountLogin = true;
         CPConfig.GeyserSupport.enabled = true;
     }
 
     @Override public void afterEach(ExtensionContext context) {
-        ViaProxy.getConfig().setProxyOnlineMode(online);
+        ViaProxy.getConfig().getFrontend().setOnlineMode(online);
         CPConfig.allowAccountLogin = login;
         CPConfig.GeyserSupport.enabled = geyser;
     }

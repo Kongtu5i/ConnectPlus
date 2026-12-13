@@ -61,7 +61,7 @@ public final class ModernWorldPackets {
             if (version >= 766) PacketTypes.writeVarInt(out, 0);
             else PacketTypes.writeString(out, "minecraft:overworld");
             PacketTypes.writeString(out, "minecraft:overworld");
-            out.writeLong(123456789L);
+            if (version < 778) out.writeLong(123456789L);
             if (version >= 777) {
                 if (paddedGamemodes) {
                     // Valid two-byte encodings of zero: catch a fixed-width-byte decoder.
@@ -74,8 +74,8 @@ public final class ModernWorldPackets {
                 out.writeByte(0); // survival
                 out.writeByte(-1); // no previous game mode
             }
-            out.writeBoolean(false);
-            out.writeBoolean(false);
+            if (version < 778) out.writeBoolean(false); // debug
+            out.writeBoolean(false); // flat
             out.writeBoolean(deathLocation);
             if (deathLocation) {
                 PacketTypes.writeString(out, "minecraft:the_end");

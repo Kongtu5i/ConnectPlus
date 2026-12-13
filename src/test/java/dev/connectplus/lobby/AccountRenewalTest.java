@@ -347,7 +347,7 @@ class AccountRenewalTest {
 
         Rig(final boolean save) throws Exception {
             ViaProxyTestConfig.init();
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.allowAccountLogin = true;
             TestClientIdentity.linkJava(channel, UUID.randomUUID(), "RenewPlayer");
             handler.loadSession(channel, channel.attr(dev.connectplus.compat.CPAttributeKeys.CONNECTION_ID).get(), "RenewPlayer");

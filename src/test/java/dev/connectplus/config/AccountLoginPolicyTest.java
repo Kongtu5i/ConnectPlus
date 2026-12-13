@@ -30,11 +30,11 @@ class AccountLoginPolicyTest {
     @CsvSource({"true", "false"})
     void offlineProxyWithGeyserKeepsTheAdminAccountLoginSetting(final boolean configuredLogin) throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final boolean oldGeyser = CPConfig.GeyserSupport.enabled;
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(false);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(false);
             CPConfig.allowAccountLogin = configuredLogin;
             CPConfig.GeyserSupport.enabled = true;
             final File file = new File(this.dataDir, "config.yml");
@@ -46,7 +46,7 @@ class AccountLoginPolicyTest {
             final Map<?, ?> yaml = new Yaml().load(Files.readString(file.toPath()));
             assertEquals(configuredLogin, yaml.get("allowAccountLogin"));
         } finally {
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
             CPConfig.GeyserSupport.enabled = oldGeyser;
         }
@@ -55,23 +55,23 @@ class AccountLoginPolicyTest {
     @Test
     void guiModeChangeBeforeProxyStartAlsoPersistsDisabledLogin() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         try {
             CPConfig.allowAccountLogin = true;
             final File file = new File(this.dataDir, "config.yml");
             final var context = new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(file));
             final var policy = new AccountLoginPolicy(context);
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             policy.onViaProxyLoaded(new ViaProxyLoadedEvent());
             assertEquals(true, CPConfig.allowAccountLogin);
-            ViaProxy.getConfig().setProxyOnlineMode(false);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(false);
             policy.onProxyStart(new ProxyStartEvent());
             assertEquals(false, CPConfig.allowAccountLogin);
             final Map<?, ?> yaml = new Yaml().load(Files.readString(file.toPath()));
             assertEquals(false, yaml.get("allowAccountLogin"));
         } finally {
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -81,14 +81,14 @@ class AccountLoginPolicyTest {
     void proxyModeForcesLoginOffWithoutEnablingItOrChangingOtherOptions(
             final boolean proxyOnline, final boolean configuredLogin, final boolean expected) throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         try {
             CPConfig.allowAccountLogin = configuredLogin;
             final File file = new File(this.dataDir, "config.yml");
             final ConfigContext<CPConfig> context = new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(file));
             final String motd = CPConfig.motd;
-            ViaProxy.getConfig().setProxyOnlineMode(proxyOnline);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(proxyOnline);
             new AccountLoginPolicy(context).onViaProxyLoaded(new ViaProxyLoadedEvent());
             assertEquals(expected, CPConfig.allowAccountLogin);
             final Map<?, ?> yaml = new Yaml().load(Files.readString(file.toPath()));
@@ -96,7 +96,7 @@ class AccountLoginPolicyTest {
             assertEquals(motd, yaml.get("motd"));
             assertEquals(expected, AccountLoginPolicy.isEnabled());
         } finally {
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
         }
     }
@@ -104,7 +104,7 @@ class AccountLoginPolicyTest {
     @Test
     void accountOperationsFollowThePerConnectionTrustedIdentity() {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldGeyser = CPConfig.GeyserSupport.enabled;
         final var verifiedJava = dev.connectplus.identity.ClientIdentity.verifiedJava(
                 UUID.randomUUID(), "Premium", UUID.randomUUID());
@@ -113,7 +113,7 @@ class AccountLoginPolicyTest {
         final var unverified = dev.connectplus.identity.ClientIdentity.unverified(UUID.randomUUID(), "Nobody");
         final boolean oldLogin = CPConfig.allowAccountLogin;
         try {
-            ViaProxy.getConfig().setProxyOnlineMode(true);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(true);
             CPConfig.GeyserSupport.enabled = true;
             CPConfig.allowAccountLogin = true;
             assertTrue(AccountLoginPolicy.isAllowedFor(verifiedJava),
@@ -130,7 +130,7 @@ class AccountLoginPolicyTest {
             assertFalse(AccountLoginPolicy.isAllowedFor(verifiedBedrock));
         } finally {
             CPConfig.allowAccountLogin = oldLogin;
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.GeyserSupport.enabled = oldGeyser;
         }
     }
@@ -138,7 +138,7 @@ class AccountLoginPolicyTest {
     @Test
     void enablingGeyserSupportDoesNotShieldAccountLoginFromTheAdminDisable() throws Exception {
         ViaProxyTestConfig.init();
-        final boolean oldProxy = ViaProxy.getConfig().isProxyOnlineMode();
+        final boolean oldProxy = ViaProxy.getConfig().getFrontend().isOnlineMode();
         final boolean oldLogin = CPConfig.allowAccountLogin;
         final boolean oldGeyser = CPConfig.GeyserSupport.enabled;
         try {
@@ -146,14 +146,14 @@ class AccountLoginPolicyTest {
             CPConfig.GeyserSupport.enabled = true;
             final File file = new File(this.dataDir, "config.yml");
             final var context = new ConfigLoader<>(CPConfig.class).loadStatic(ConfigProvider.file(file));
-            ViaProxy.getConfig().setProxyOnlineMode(false);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(false);
             new AccountLoginPolicy(context).onViaProxyLoaded(new ViaProxyLoadedEvent());
             assertEquals(false, CPConfig.allowAccountLogin,
                     "enabling bridge support must preserve the explicit admin disable");
             final Map<?, ?> yaml = new Yaml().load(Files.readString(file.toPath()));
             assertEquals(false, yaml.get("allowAccountLogin"));
         } finally {
-            ViaProxy.getConfig().setProxyOnlineMode(oldProxy);
+            ViaProxy.getConfig().getFrontend().setOnlineMode(oldProxy);
             CPConfig.allowAccountLogin = oldLogin;
             CPConfig.GeyserSupport.enabled = oldGeyser;
         }

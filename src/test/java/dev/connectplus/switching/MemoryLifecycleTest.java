@@ -103,9 +103,9 @@ class MemoryLifecycleTest {
 
     @Test void closedClientsReleaseCachedAccounts() throws Exception {
         ViaProxyTestConfig.init();
-        boolean oldOnline = ViaProxy.getConfig().isProxyOnlineMode(), oldLogin = CPConfig.allowAccountLogin;
+        boolean oldOnline = ViaProxy.getConfig().getFrontend().isOnlineMode(), oldLogin = CPConfig.allowAccountLogin;
         int oldLimit = CPConfig.maxConnectAttemptsPerMinute;
-        ViaProxy.getConfig().setProxyOnlineMode(true); CPConfig.allowAccountLogin = true; CPConfig.maxConnectAttemptsPerMinute = 0;
+        ViaProxy.getConfig().getFrontend().setOnlineMode(true); CPConfig.allowAccountLogin = true; CPConfig.maxConnectAttemptsPerMinute = 0;
         SwitchEngine engine = new SwitchEngine(() -> null);
         SwitchEngine.setAccountLeaseValidator(id -> true);
         try {
@@ -126,7 +126,7 @@ class MemoryLifecycleTest {
             assertEquals(0, ((Map<?,?>) field(engine, "tasks")).size());
             assertEquals(0, ((Map<?,?>) field(engine, "accountsByConnection")).size());
         } finally {
-            SwitchEngine.setAccountLeaseValidator(null); ViaProxy.getConfig().setProxyOnlineMode(oldOnline);
+            SwitchEngine.setAccountLeaseValidator(null); ViaProxy.getConfig().getFrontend().setOnlineMode(oldOnline);
             CPConfig.allowAccountLogin=oldLogin; CPConfig.maxConnectAttemptsPerMinute=oldLimit;
         }
     }

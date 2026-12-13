@@ -25,7 +25,7 @@ public final class AccountLoginPolicy {
     /** Java entry authentication policy; connection identity must also be verified. */
     public static boolean isEnabled() {
         final var config = ViaProxy.getConfig();
-        return config != null && config.isProxyOnlineMode() && CPConfig.allowAccountLogin;
+        return config != null && config.getFrontend().isOnlineMode() && CPConfig.allowAccountLogin;
     }
 
     /**
@@ -84,10 +84,10 @@ public final class AccountLoginPolicy {
         // the per-connection policy still rejects every unverified Java connection.
         if (CPConfig.GeyserSupport.enabled) return;
         final var config = ViaProxy.getConfig();
-        if (config != null && config.isProxyOnlineMode()) return;
+        if (config != null && config.getFrontend().isOnlineMode()) return;
         if (!CPConfig.allowAccountLogin) return;
         CPConfig.allowAccountLogin = false;
-        CoreMain.logger().info("Disabled ConnectPlus account login because proxy-online-mode is false; saved accounts will not be restored or used");
+        CoreMain.logger().info("Disabled ConnectPlus account login because frontend.online-mode is false; saved accounts will not be restored or used");
         if (this.configContext == null) return;
         try {
             this.configContext.save();
